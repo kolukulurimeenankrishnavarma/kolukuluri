@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Vaani · Telugu &amp; English voice assistant</title>
+  <meta name="description" content="Chat in Telugu or English by typing or speaking, and hear replies read aloud.">
+  <meta name="theme-color" content="#6742ae">
+  <link rel="stylesheet" href="/vaani/style.css">
+  <script type="module" src="/vaani/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/vaani/">
+      <span class="logo" lang="te" aria-hidden="true">వా</span>
+      <span class="brand-text"><strong>Vaani</strong><small>Telugu &amp; English assistant</small></span>
+    </a>
+    <div class="top-actions">
+      <div class="segmented" role="radiogroup" aria-label="Reply language">
+        <label><input type="radio" name="language" value="te" checked><span lang="te">తెలుగు</span></label>
+        <label><input type="radio" name="language" value="en"><span>English</span></label>
+      </div>
+      <button id="keys-button" class="ghost" type="button" aria-label="API keys">
+        <span class="dot" id="keys-dot" aria-hidden="true"></span><span class="label">API keys</span>
+      </button>
+    </div>
+  </header>
+
+  <main id="messages" role="log" aria-label="Conversation" aria-live="polite">
+    <section id="welcome" class="welcome">
+      <p class="greet" lang="te">నమస్కారం!</p>
+      <h1>Ask anything in Telugu or English</h1>
+      <p class="lede">Type a message or tap the microphone to speak. Turn on <b>Voice replies</b> to hear the answers.</p>
+      <div class="suggestions" id="suggestions"></div>
+    </section>
+  </main>
+
+  <footer class="composer">
+    <p id="status" role="status"></p>
+    <form id="compose" class="box">
+      <textarea id="prompt" rows="1" maxlength="4000" aria-label="Your message" placeholder="Type a message…"></textarea>
+      <div class="row">
+        <label class="switch" title="Read replies aloud with Bodhan AI">
+          <input type="checkbox" id="voice-replies"><span class="track" aria-hidden="true"></span>Voice replies
+        </label>
+        <span class="hint">Enter to send · Shift+Enter for a new line</span>
+        <button id="mic" class="icon-btn" type="button" aria-label="Record a voice message" title="Record a voice message">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+        </button>
+        <button id="send" class="send" type="submit" aria-label="Send message" title="Send">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+        </button>
+      </div>
+    </form>
+    <div id="recording" class="box recording" hidden>
+      <span class="pulse" aria-hidden="true"></span>
+      <span class="timer"><b id="timer">0:00</b> / 0:25</span>
+      <span class="meter" aria-hidden="true"><span id="level"></span></span>
+      <button id="cancel-recording" class="ghost" type="button">Cancel</button>
+      <button id="stop-recording" class="primary" type="button">Stop &amp; send</button>
+    </div>
+  </footer>
+
+  <dialog id="keys">
+    <form id="key-form" method="dialog" autocomplete="off">
+      <h2>API keys</h2>
+      <p class="muted">Keys stay in this tab only and clear when you reload. They are sent with each request so the server can call the provider for you.</p>
+      <label class="field">
+        <span class="field-head"><b>DeepSeek</b><small class="badge" id="deepseek-state"></small></span>
+        <span class="muted">Needed for every chat.</span>
+        <input id="deepseek" type="password" maxlength="512" autocomplete="off" spellcheck="false" placeholder="sk-…">
+      </label>
+      <label class="field">
+        <span class="field-head"><b>Bodhan AI</b><small class="badge" id="bodhan-state"></small></span>
+        <span class="muted">Needed for recording and voice replies.</span>
+        <input id="bodhan" type="password" maxlength="512" autocomplete="off" spellcheck="false">
+      </label>
+      <p class="links muted">Get keys from <a href="https://platform.deepseek.com/" target="_blank" rel="noopener">DeepSeek</a> and <a href="https://console.bodhan.ai/" target="_blank" rel="noopener">Bodhan AI</a>.</p>
+      <div class="actions">
+        <button id="cancel-keys" class="ghost" type="button">Cancel</button>
+        <button class="primary" type="submit">Save keys</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
