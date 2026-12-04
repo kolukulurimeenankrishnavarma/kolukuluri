@@ -1,0 +1,1931 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Build Pulse Worksheet</title>
+<meta name="description" content="A step-by-step learn-and-build worksheet: Python, FastAPI, Node.js, TypeScript, React, threads, async, events and database design, ending in a full-stack app you build yourself.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=Noto+Sans+Telugu:wght@400;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Single beige theme in light and dark mode. Layout: sticky phase pipeline on top, one paper worksheet card on a beige grid, emerald inserts for learn / check / pattern boxes */
+:root {
+  --bg: #e6dac3;
+  --grid: rgba(120, 92, 45, 0.08);
+  --paper: #f4ecdc;
+  --ink: #2a2418;
+  --muted: #6e6350;
+  --line: #dccdb0;
+  --emerald: #0d7a52;
+  --emerald-ink: #08643f;
+  --emerald-soft: #d5eadb;
+  --insert: #0f7a55;
+  --insert-deep: #0a5e41;
+  --insert-ink: #f2fbf5;
+  --insert-muted: #bfe6cf;
+  --insert-line: #0b6646;
+  --beige-insert: #ebdfc8;
+  --beige-line: #d6c39e;
+  --code-bg: #10201a;
+  --code-ink: #e4eee7;
+  --code-head: #17302a;
+  --warn: #a2560b;
+  --warn-soft: #f8e6cf;
+  --t-py: #2f5d9b; --t-api: #087a6b; --t-node: #3f7a1f; --t-ts: #2b5fb8; --t-react: #0a7f9c; --t-sql: #8a5a12;
+  --font-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", "Noto Sans Telugu", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "Cascadia Code", Consolas, monospace;
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  margin: 0;
+  background-color: var(--bg);
+  background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 24px 24px;
+  color: var(--ink);
+  font: 16px/1.65 var(--font-body);
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--paper); }
+a { color: var(--emerald-ink); text-underline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--emerald); outline-offset: 2px; border-radius: 4px; }
+
+/* Top bar */
+.topbar {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5;
+  background: color-mix(in srgb, var(--paper) 92%, transparent);
+  backdrop-filter: blur(6px);
+  border-bottom: 1px solid var(--line);
+}
+.topbar-inner {
+  max-width: 1040px; margin: 0 auto;
+  padding-block: 10px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; align-items: center; gap: 16px;
+}
+.brand { font: 500 11px/1 var(--font-mono); letter-spacing: 0.22em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+.chips { display: flex; align-items: center; gap: 6px; overflow-x: auto; scrollbar-width: none; min-width: 0; flex: 1; }
+.chips::-webkit-scrollbar { display: none; }
+.chip {
+  font: 500 12px/1 var(--font-mono); white-space: nowrap; text-decoration: none;
+  padding: 6px 9px; border-radius: 6px; color: var(--muted);
+  border: 1px solid var(--line); background: var(--paper);
+}
+.chip.part { color: var(--emerald-ink); border-color: var(--emerald); background: var(--emerald-soft); }
+.chip.full { color: #fff; background: var(--emerald); border-color: var(--emerald); }
+.chip-sep { color: var(--line); font-size: 12px; }
+.overall { display: flex; align-items: center; gap: 8px; white-space: nowrap; font: 500 12px/1 var(--font-mono); color: var(--muted); }
+.bar { width: 90px; height: 6px; background: var(--line); border-radius: 99px; overflow: hidden; }
+.bar > i { display: block; height: 100%; width: 0; background: var(--emerald); transition: width .3s; }
+@media (max-width: 640px) { .brand, .bar { display: none; } }
+
+/* Sheet */
+.wrap {
+  padding-block: 28px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.sheet {
+  max-width: 880px; margin: 0 auto;
+  background: var(--paper);
+  border: 1px solid var(--line); border-radius: 14px;
+  padding: clamp(20px, 5vw, 52px);
+  box-shadow: 0 1px 0 var(--line), 0 18px 40px -28px rgba(60, 45, 20, .35);
+}
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; line-height: 1.2; margin: 0; }
+h1 { font-size: clamp(30px, 5vw, 42px); font-weight: 700; letter-spacing: -0.02em; }
+h2 { font-size: 23px; font-weight: 600; }
+h3 { font-size: 17px; font-weight: 600; }
+p { margin: 0; }
+.sheet > * + * , .phase > * + * , .step > * + * { margin-top: 14px; }
+.kicker { font: 500 12px/1 var(--font-mono); letter-spacing: .16em; text-transform: uppercase; color: var(--emerald-ink); }
+code { font-family: var(--font-mono); font-size: .88em; background: var(--beige-insert); border: 1px solid var(--beige-line); border-radius: 4px; padding: 1px 5px; overflow-wrap: anywhere; }
+ul, ol { margin: 0; padding-left: 22px; }
+li + li { margin-top: 4px; }
+hr { border: 0; border-top: 1px dashed var(--line); margin: 36px 0 !important; }
+
+/* Inserts */
+.insert { border-radius: 10px; padding: 18px 20px; border: 1px solid var(--insert-line); background: var(--insert); color: var(--insert-ink); }
+.insert > * + * { margin-top: 8px; }
+.insert-title { font: 600 12px/1 var(--font-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--insert-muted); }
+.insert.beige { background: var(--insert-deep); }
+.insert a, .check a { color: var(--insert-ink); }
+.insert code, .check code { background: rgba(255, 255, 255, .14); border-color: rgba(255, 255, 255, .22); color: var(--insert-ink); }
+.check { border-left: 4px solid var(--insert-deep); background: var(--insert); color: var(--insert-ink); padding: 10px 14px; border-radius: 0 8px 8px 0; font-size: 15px; }
+.check b { color: var(--insert-muted); font-family: var(--font-mono); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; margin-right: 6px; }
+.why { color: var(--muted); font-size: 15px; }
+
+/* Pattern strip */
+.pattern { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.pattern div { background: rgba(255, 255, 255, .10); border: 1px solid rgba(255, 255, 255, .22); border-radius: 8px; padding: 10px 12px; min-width: 0; }
+.pattern b { display: block; font-family: var(--font-display); font-size: 15px; }
+.pattern span { font-size: 13px; color: var(--insert-muted); }
+@media (max-width: 600px) { .pattern { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Diagram */
+.arch { font: 13px/1.5 var(--font-mono); background: var(--beige-insert); border: 1px solid var(--beige-line); border-radius: 10px; padding: 16px; overflow-x: auto; white-space: pre; color: var(--ink); margin: 0; }
+
+/* Tables */
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; }
+table { border-collapse: collapse; width: 100%; font-size: 14.5px; }
+th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font: 600 12px/1.3 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); background: var(--beige-insert); }
+tr:last-child td { border-bottom: 0; }
+td.time { font-variant-numeric: tabular-nums; white-space: nowrap; }
+td code { white-space: nowrap; }
+
+/* Phase */
+.phase { scroll-margin-top: 70px; }
+.phase-head { border-left: 4px solid var(--emerald); padding-left: 14px; }
+.phase-head > * + * { margin-top: 6px; }
+.meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font: 500 12px/1 var(--font-mono); color: var(--muted); }
+.tag { border: 1px solid currentColor; border-radius: 99px; padding: 3px 8px; }
+.tag.py { color: var(--t-py); } .tag.api { color: var(--t-api); } .tag.node { color: var(--t-node); }
+.tag.ts { color: var(--t-ts); } .tag.react { color: var(--t-react); } .tag.sql { color: var(--t-sql); }
+.count { margin-left: auto; color: var(--emerald-ink); }
+
+/* Steps */
+.step { border: 1px solid var(--line); border-radius: 12px; padding: 18px; scroll-margin-top: 70px; transition: border-color .2s, background .2s; }
+.step.is-done { border-color: var(--emerald); background: color-mix(in srgb, var(--emerald-soft) 55%, var(--paper)); }
+.step-head { display: flex; align-items: center; gap: 12px; }
+.step-head h3 { flex: 1; min-width: 0; }
+.num {
+  flex: none; width: 28px; height: 28px; border-radius: 50%;
+  display: grid; place-items: center;
+  font: 600 13px/1 var(--font-mono); color: var(--emerald-ink);
+  border: 1.5px solid var(--emerald);
+}
+.step.is-done .num { background: var(--emerald); color: var(--paper); }
+.tick { display: inline-flex; align-items: center; gap: 6px; font: 500 12px/1 var(--font-mono); color: var(--muted); cursor: pointer; user-select: none; white-space: nowrap; }
+.tick input { width: 17px; height: 17px; accent-color: var(--emerald); cursor: pointer; margin: 0; }
+
+/* Code */
+.code { border-radius: 10px; overflow: hidden; background: var(--code-bg); border: 1px solid var(--code-head); }
+.code-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 8px 6px 14px; background: var(--code-head); color: #9fb8ab; font: 500 12px/1 var(--font-mono); }
+.copy { font: 500 12px/1 var(--font-mono); color: #d8eadf; background: transparent; border: 1px solid #2f5244; border-radius: 6px; padding: 6px 9px; cursor: pointer; }
+.copy:hover { border-color: #3fcb8e; color: #fff; }
+.code pre { margin: 0; padding: 14px 16px; overflow-x: auto; }
+.code code { background: none; border: 0; padding: 0; color: var(--code-ink); font-size: 13.5px; line-height: 1.6; white-space: pre; overflow-wrap: normal; }
+
+/* Glossary */
+.te { font-family: "Noto Sans Telugu", var(--font-body); }
+
+/* Footer */
+.foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; color: var(--muted); font-size: 14px; }
+.btn { font: 500 13px/1 var(--font-mono); padding: 9px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); cursor: pointer; }
+.btn.danger { border-color: var(--warn); color: var(--warn); background: var(--warn-soft); }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <span class="brand">Learn · Build · Ship</span>
+    <nav class="chips" id="chips" aria-label="Phases"></nav>
+    <div class="overall"><span class="bar"><i id="bar"></i></span><span id="pct">0%</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+<article class="sheet">
+
+  <p class="kicker">Full-stack worksheet · about 8 hours + a capstone</p>
+  <h1>Build Pulse: Learn Full Stack by Shipping One App</h1>
+
+  <p><b>Goal.</b> You will build <b>Pulse</b>, a small app where you submit jobs, background workers run them, and the page updates live. Every phase teaches one idea, then makes you use it right away. By the last phase you will build a second app on your own using the same pattern.</p>
+
+  <p><b>You need:</b> a Windows, macOS or Linux machine, VS Code, an internet connection, and the patience to type the code yourself. Copy buttons are there for when you are stuck, not for skipping the typing.</p>
+
+  <div class="insert">
+    <p class="insert-title">The one pattern</p>
+    <p>Every feature in every full-stack app follows the same four hops. Learn this shape and you can build anything:</p>
+    <div class="pattern">
+      <div><b>1 · Table</b><span>Where the data lives (SQL)</span></div>
+      <div><b>2 · Route</b><span>How it is read and changed (FastAPI / Express)</span></div>
+      <div><b>3 · Event</b><span>Who gets told when it changes</span></div>
+      <div><b>4 · Screen</b><span>What the user sees (React)</span></div>
+    </div>
+  </div>
+
+  <p>This is what you are building:</p>
+<pre class="arch">React (Vite + TS) ──REST──▶ Node API (Express + TS) ──▶ SQLite (schema + triggers)
+      ▲                        │  EventEmitter (job:created, job:updated)
+      └──── SSE live push ─────┤  worker_threads  → prime_count (CPU)
+                               │
+                               └──HTTP──▶ FastAPI (Python)
+                                          asyncio + httpx      → fetch URLs (IO)
+                                          ProcessPoolExecutor  → count words (CPU)
+                                          ──webhook──▶ Node /internal/jobs/:id/status</pre>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Phase</th><th>Time</th><th>You learn</th></tr></thead>
+      <tbody>
+        <tr><td>0 · Setup</td><td class="time">30 min</td><td>Tools, folders, git</td></tr>
+        <tr><td>1 · Concept lab</td><td class="time">60 min</td><td>Event loop, sync vs async, threads vs processes, the GIL</td></tr>
+        <tr><td>2 · TypeScript</td><td class="time">30 min</td><td>Unions, narrowing, generics, type-checking</td></tr>
+        <tr><td>3 · Database</td><td class="time">45 min</td><td>Tables, keys, constraints, indexes, triggers</td></tr>
+        <tr><td>4 · FastAPI</td><td class="time">90 min</td><td>Pydantic, validation, async vs def, dependencies, lifespan, background tasks, tests</td></tr>
+        <tr><td>5 · Node API</td><td class="time">60 min</td><td>Express + TypeScript, SQL from Node, REST routes</td></tr>
+        <tr><td>6 · Events &amp; threads</td><td class="time">60 min</td><td>EventEmitter, Server-Sent Events, webhooks, worker_threads</td></tr>
+        <tr><td>7 · React</td><td class="time">75 min</td><td>Components, state, effects, forms, live updates</td></tr>
+        <tr><td>8 · Integrate</td><td class="time">30 min</td><td>Running three services, failure testing, git</td></tr>
+        <tr><td>9 · Capstone</td><td class="time">your pace</td><td>Build your own app with the same pattern, without a worksheet</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="insert beige">
+    <p class="insert-title">How to use this sheet</p>
+    <ul>
+      <li>Do the steps in order. Each step ends with a <b>Check</b>. Tick <b>Done</b> only when your result matches it.</li>
+      <li>Your ticks are saved in this browser, so you can close the page and come back.</li>
+      <li>Commands are for PowerShell on Windows. On macOS or Linux, use the same commands with <code>/</code> paths, and activate the Python venv with <code>source .venv/bin/activate</code>.</li>
+      <li>Unless a step says <code>cd</code>, run commands from your <code>pulse</code> folder.</li>
+    </ul>
+  </div>
+
+  <hr>
+
+  <!-- ============ PHASE 0 ============ -->
+  <section class="phase" id="setup" data-chip="0 Setup">
+    <div class="phase-head">
+      <h2>Phase 0: Set up your workshop</h2>
+      <div class="meta"><span>30 min</span><span class="tag node">Node</span><span class="tag py">Python</span><span class="count"></span></div>
+    </div>
+
+    <div class="step">
+      <h3>Install the tools</h3>
+      <p>Install <a href="https://nodejs.org/" target="_blank" rel="noopener">Node.js LTS</a> (version 20 or newer), <a href="https://www.python.org/downloads/" target="_blank" rel="noopener">Python 3.11+</a> (tick “Add python.exe to PATH”), <a href="https://git-scm.com/" target="_blank" rel="noopener">Git</a> and <a href="https://code.visualstudio.com/" target="_blank" rel="noopener">VS Code</a>. Then open a new terminal and check each one:</p>
+      <div class="code" data-label="PowerShell"><script type="text/x-code">
+        node -v
+        python --version
+        git --version
+      </script></div>
+      <p class="check"><b>Check</b>Node prints v20 or higher, Python prints 3.11 or higher, and Git prints a version.</p>
+    </div>
+
+    <div class="step">
+      <h3>Create the project folders</h3>
+      <div class="code" data-label="PowerShell"><script type="text/x-code">
+        mkdir pulse
+        cd pulse
+        mkdir api, worker, web, db, playground
+        git init
+      </script></div>
+      <p>Create <code>.gitignore</code> in <code>pulse</code> so you never commit installed packages or your database:</p>
+      <div class="code" data-label="pulse/.gitignore"><script type="text/x-code">
+        node_modules/
+        .venv/
+        __pycache__/
+        db/pulse.db*
+        dist/
+      </script></div>
+      <p class="check"><b>Check</b><code>ls</code> shows <code>api</code>, <code>worker</code>, <code>web</code>, <code>db</code>, <code>playground</code> and <code>.gitignore</code>.</p>
+    </div>
+
+    <div class="step">
+      <h3>Open it in VS Code</h3>
+      <div class="code" data-label="PowerShell"><script type="text/x-code">
+        code .
+      </script></div>
+      <p>Install the <b>Python</b>, <b>Pylance</b> and <b>ESLint</b> extensions. Use the built-in terminal (<code>Ctrl+`</code>). Later you will open three terminals side by side, one per service.</p>
+      <p class="check"><b>Check</b>VS Code opens with the <code>pulse</code> folder in the Explorer.</p>
+    </div>
+  </section>
+
+  <hr>
+
+  <!-- ============ PHASE 1 ============ -->
+  <section class="phase" id="concepts" data-chip="1 Concepts">
+    <div class="phase-head">
+      <h2>Phase 1: Concept lab (sync, async, threads)</h2>
+      <div class="meta"><span>60 min</span><span class="tag node">Node</span><span class="tag py">Python</span><span class="count"></span></div>
+    </div>
+
+    <div class="insert">
+      <p class="insert-title">Learn first</p>
+      <ul>
+        <li><b>Single thread.</b> JavaScript runs your code on one thread with an <b>event loop</b>. While your code runs, nothing else can.</li>
+        <li><b>Async</b> means “start this, and while I wait, do other things.” It helps when you are <i>waiting</i> (network, disk, timers). It does not make maths faster.</li>
+        <li><b>Threads</b> run code at the same time inside one program. In Python, the <b>GIL</b> lets only one thread run Python code at a time, so threads help with waiting but not with CPU work.</li>
+        <li><b>Processes</b> are separate programs with their own memory. They can use all your CPU cores.</li>
+      </ul>
+      <p>Read: <a href="https://nodejs.org/en/learn/asynchronous-work/event-loop-timers-and-nexttick" target="_blank" rel="noopener">Node event loop</a> · <a href="https://docs.python.org/3/library/asyncio.html" target="_blank" rel="noopener">Python asyncio</a> · <a href="https://docs.python.org/3/library/concurrent.futures.html" target="_blank" rel="noopener">concurrent.futures</a></p>
+    </div>
+
+    <div class="step">
+      <h3>Predict the event loop</h3>
+      <p>Before running this, write down the order you expect the letters to print.</p>
+      <div class="code" data-label="playground/event-loop.js"><script type="text/x-code">
+        console.log('A');
+        setTimeout(() => console.log('B'), 0);
+        Promise.resolve().then(() => console.log('C'));
+        console.log('D');
+      </script></div>
+      <div class="code" data-label="PowerShell"><script type="text/x-code">
+        node playground/event-loop.js
+      </script></div>
+      <p class="check"><b>Check</b>It prints <code>A D C B</code>. You can explain why: normal code runs first, then microtasks (promises), then timers.</p>
+    </div>
+
+    <div class="step">
+      <h3>Freeze the event loop on purpose</h3>
+      <div class="code" data-label="playground/block.js"><script type="text/x-code">
+        const start = Date.now();
+        setInterval(() => console.log('tick', Date.now() - start, 'ms'), 100);
+
+        setTimeout(() => {
+          console.log('blocking for 3 seconds...');
+          const end = Date.now() + 3000;
+          while (Date.now() < end) {} // the only thread is stuck here
+          console.log('unblocked');
+        }, 500);
+
+        setTimeout(() => process.exit(0), 5000);
+      </script></div>
+      <div class="code" data-label="PowerShell"><script type="text/x-code">
+        node playground/block.js
+      </script></div>
+      <p class="check"><b>Check</b>The ticks stop for 3 seconds, then resume. This is what “blocking the event loop” means. Remember it for Phase 6.</p>
+    </div>
+
+    <div class="step">
+      <h3>Sequential vs parallel waiting in JavaScript</h3>
+      <div class="code" data-label="playground/async.js"><script type="text/x-code">
+        const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+        async function fakeFetch(id) {
+          await sleep(1000); // pretend this is a network call
+          return `result ${id}`;
+        }
+
+        async function main() {
+          console.time('sequential');
+          for (const id of [1, 2, 3]) await fakeFetch(id);
+          console.timeEnd('sequential');
+
+          console.time('parallel');
+          await Promise.all([1, 2, 3].map(fakeFetch));
+          console.timeEnd('parallel');
+        }
+
+        main();
+      </script></div>
+      <div class="code" data-label="PowerShell"><script type="text/x-code">
+        node playground/async.js
+      </script></div>
+      <p class="check"><b>Check</b>Sequential takes about 3 s, parallel about 1 s, even though there is still only one thread.</p>
+    </div>
+
+    <div class="step">
+      <h3>The same idea in Python with asyncio</h3>
+      <div class="code" data-label="playground/async_py.py"><script type="text/x-code">
+        import asyncio
+        import time
+
+
+        async def fake_fetch(i: int) -> int:
+            await asyncio.sleep(1)  # pretend network call
+            return i
+
+
+        async def main() -> None:
+            t = time.perf_counter()
+            for i in range(3):
+                await fake_fetch(i)
+            print(f"sequential {time.perf_counter() - t:.1f}s")
+
+            t = time.perf_counter()
+            await asyncio.gather(*(fake_fetch(i) for i in range(3)))
+            print(f"gather     {time.perf_counter() - t:.1f}s")
+
+
+        asyncio.run(main())
+      </script></div>
+      <div class="code" data-label="PowerShell"><script type="text/x-code">
+        python playground/async_py.py
+      </script></div>
+      <p class="check"><b>Check</b>About 3.0 s, then about 1.0 s. <code>await</code> in Python works like <code>await</code> in JavaScript.</p>
+    </div>
+
+    <div class="step">
+      <h3>See the GIL: threads vs processes</h3>
+      <div class="code" data-label="playground/gil.py"><script type="text/x-code">
+        import time
+        from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
+
+
+        def cpu_task(n: int) -> int:
+            return sum(i * i for i in range(n))
+
+
+        def io_task(_: int) -> None:
+            time.sleep(1)
+
+
+        def timed(label, pool_cls, fn, args) -> None:
+            t = time.perf_counter()
+            with pool_cls(max_workers=4) as pool:
+                list(pool.map(fn, args))
+            print(f"{label:<16}{time.perf_counter() - t:.2f}s")
+
+
+        if __name__ == "__main__":  # required on Windows for processes
+            work = [8_000_000] * 4
+
+            t = time.perf_counter()
+            for n in work:
+                cpu_task(n)
+            print(f"{'cpu sequential':<16}{time.perf_counter() - t:.2f}s")
+
+            timed("cpu threads", ThreadPoolExecutor, cpu_task, work)
+            timed("cpu processes", ProcessPoolExecutor, cpu_task, work)
+            timed("io threads", ThreadPoolExecutor, io_task, range(4))
+      </script></div>
+      <div class="code" data-label="PowerShell"><script type="text/x-code">
+        python playground/gil.py
+      </script></div>
+      <p class="check"><b>Check</b>CPU work with threads is about as slow as sequential. Processes are clearly faster. Four 1-second sleeps on threads take about 1 s.</p>
+      <p class="why">Write this rule down: <b>waiting → async or threads. Calculating → processes (Python) or worker threads (Node).</b></p>
+    </div>
+  </section>
+
+  <hr>
+
+  <!-- ============ PHASE 2 ============ -->
+  <section class="phase" id="typescript" data-chip="2 TypeScript">
+    <div class="phase-head">
+      <h2>Phase 2: TypeScript essentials</h2>
+      <div class="meta"><span>30 min</span><span class="tag ts">TypeScript</span><span class="count"></span></div>
+    </div>
+
+    <div class="insert">
+      <p class="insert-title">Learn first</p>
+      <ul>
+        <li>TypeScript is JavaScript plus types. Types are checked <b>before</b> running and removed when the code runs.</li>
+        <li>A <b>union</b> (<code>'queued' | 'done'</code>) lists allowed values. A <b>discriminated union</b> uses a shared field like <code>type</code> to tell shapes apart.</li>
+        <li><b>Narrowing</b>: after <code>if (x.type === 'a')</code>, TypeScript knows exactly which shape <code>x</code> is.</li>
+      </ul>
+      <p>Read: <a href="https://www.typescriptlang.org/docs/handbook/2/everyday-types.html" target="_blank" rel="noopener">Everyday types</a> · <a href="https://www.typescriptlang.org/docs/handbook/2/narrowing.html" target="_blank" rel="noopener">Narrowing</a></p>
+    </div>
+
+    <div class="step">
+      <h3>Write the Pulse types</h3>
+      <p>These are the real types the app will use. Read every line while you type it.</p>
+      <div class="code" data-label="playground/ts-basics.ts"><script type="text/x-code">
+        type JobStatus = 'queued' | 'running' | 'done' | 'failed';
+
+        type JobInput =
+          | { type: 'prime_count'; n: number }
+          | { type: 'url_wordcount'; urls: string[] };
+
+        interface Job {
+          id: number;
+          input: JobInput;
+          status: JobStatus;
+        }
+
+        function describe(input: JobInput): string {
+          switch (input.type) {
+            case 'prime_count':
+              return `Count primes up to ${input.n}`;        // TS knows input.n exists here
+            case 'url_wordcount':
+              return `Count words on ${input.urls.length} pages`;
+          }
+        }
+
+        function first<T>(items: T[]): T | undefined {
+          return items[0];
+        }
+
+        const jobs: Job[] = [
+          { id: 1, status: 'queued', input: { type: 'prime_count', n: 1000 } },
+          { id: 2, status: 'done', input: { type: 'url_wordcount', urls: ['https://example.com'] } },
+        ];
+
+        for (const job of jobs) console.log(job.id, job.status, describe(job.input));
+        console.log('first id:', first(jobs)?.id);
+      </script></div>
+      <div class="code" data-label="PowerShell"><script type="text/x-code">
+        npx -y tsx playground/ts-basics.ts
+      </script></div>
+      <p class="check"><b>Check</b>Two lines describe the jobs, then <code>first id: 1</code>.</p>
+    </div>
+
+    <div class="step">
+      <h3>Break it and let the compiler catch you</h3>
+      <p>Change job 1’s status to <code>'finished'</code>, and in <code>describe</code> try to read <code>input.urls</code> inside the <code>prime_count</code> case. Then run the type-checker:</p>
+      <div class="code" data-label="PowerShell"><script type="text/x-code">
+        npx -y -p typescript tsc --noEmit --strict playground/ts-basics.ts
+      </script></div>
+      <p class="check"><b>Check</b><code>tsc</code> reports both mistakes. Running the file with <code>tsx</code> still works, because <code>tsx</code> only removes types and never checks them. Fix the mistakes before moving on.</p>
+    </div>
+  </section>
+
+  <hr>
+
+  <!-- ============ PHASE 3 ============ -->
+  <section class="phase" id="database" data-chip="3 Database">
+    <div class="phase-head">
+      <h2>Phase 3: Design the database</h2>
+      <div class="meta"><span>45 min</span><span class="tag sql">SQL</span><span class="tag py">Python</span><span class="count"></span></div>
+    </div>
+
+    <div class="insert">
+      <p class="insert-title">Learn first</p>
+      <ul>
+        <li><b>Primary key</b>: the unique id of a row. <b>Foreign key</b>: a column that points at another table’s primary key.</li>
+        <li><b>Constraints</b> (<code>NOT NULL</code>, <code>UNIQUE</code>, <code>CHECK</code>) make the database refuse bad data, even if your code has a bug.</li>
+        <li><b>Index</b>: a lookup shortcut for columns you filter on often. <b>Trigger</b>: SQL that runs by itself when rows change.</li>
+        <li>Relationships: one user has many jobs (1:N). One job has at most one result (1:1). One job has many events (1:N).</li>
+      </ul>
+      <p>Read: <a href="https://www.sqlite.org/lang_createtable.html" target="_blank" rel="noopener">CREATE TABLE</a> · <a href="https://www.sqlite.org/lang_createtrigger.html" target="_blank" rel="noopener">CREATE TRIGGER</a> · <a href="https://www.sqlite.org/foreignkeys.html" target="_blank" rel="noopener">Foreign keys</a></p>
+    </div>
+
+    <div class="step">
+      <h3>Draw it before you write it</h3>
+      <p>On paper, draw four boxes: <code>users</code>, <code>jobs</code>, <code>job_results</code>, <code>job_events</code>. Draw the lines between them and label each 1:N or 1:1. Then answer in one sentence each:</p>
+      <ul>
+        <li>Why is <code>job_results</code> its own table instead of extra columns on <code>jobs</code>?</li>
+        <li>Why keep a history table (<code>job_events</code>) instead of only the current status?</li>
+      </ul>
+      <p class="check"><b>Check</b>Your diagram has three relationships, and you wrote both answers.</p>
+    </div>
+
+    <div class="step">
+      <h3>Write the schema</h3>
+      <div class="code" data-label="db/schema.sql"><script type="text/x-code">
+        PRAGMA foreign_keys = ON;
+
+        CREATE TABLE users (
+          id         INTEGER PRIMARY KEY,
+          name       TEXT NOT NULL,
+          email      TEXT NOT NULL UNIQUE,
+          created_at TEXT NOT NULL DEFAULT (datetime('now'))
+        );
+
+        CREATE TABLE jobs (
+          id         INTEGER PRIMARY KEY,
+          user_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+          type       TEXT NOT NULL CHECK (type IN ('prime_count', 'url_wordcount')),
+          input      TEXT NOT NULL,                              -- JSON
+          status     TEXT NOT NULL DEFAULT 'queued'
+                     CHECK (status IN ('queued', 'running', 'done', 'failed')),
+          created_at TEXT NOT NULL DEFAULT (datetime('now')),
+          updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+        );
+        CREATE INDEX idx_jobs_user_status ON jobs(user_id, status);
+
+        CREATE TABLE job_results (                               -- 1:1 with jobs
+          job_id      INTEGER PRIMARY KEY REFERENCES jobs(id) ON DELETE CASCADE,
+          output      TEXT NOT NULL,                             -- JSON
+          duration_ms INTEGER
+        );
+
+        CREATE TABLE job_events (                                -- 1:N audit log
+          id          INTEGER PRIMARY KEY,
+          job_id      INTEGER NOT NULL REFERENCES jobs(id) ON DELETE CASCADE,
+          from_status TEXT,
+          to_status   TEXT NOT NULL,
+          at          TEXT NOT NULL DEFAULT (datetime('now'))
+        );
+
+        -- Triggers: the database writes the history for you
+        CREATE TRIGGER trg_job_created AFTER INSERT ON jobs
+        BEGIN
+          INSERT INTO job_events (job_id, from_status, to_status) VALUES (NEW.id, NULL, NEW.status);
+        END;
+
+        CREATE TRIGGER trg_job_status AFTER UPDATE OF status ON jobs
+        WHEN OLD.status <> NEW.status
+        BEGIN
+          INSERT INTO job_events (job_id, from_status, to_status) VALUES (NEW.id, OLD.status, NEW.status);
+          UPDATE jobs SET updated_at = datetime('now') WHERE id = NEW.id;
+        END;
+
+        INSERT INTO users (name, email) VALUES ('Demo', 'demo@example.com');
+      </script></div>
+      <p class="check"><b>Check</b>You can say what each <code>CHECK</code>, the index and both triggers are for.</p>
+    </div>
+
+    <div class="step">
+      <h3>Create the database with Python</h3>
+      <p>Python ships with SQLite, so you need nothing extra.</p>
+      <div class="code" data-label="db/init_db.py"><script type="text/x-code">
+        import sqlite3
+        from pathlib import Path
+
+        here = Path(__file__).parent
+        db_file = here / "pulse.db"
+        db_file.unlink(missing_ok=True)  # start fresh every time
+
+        con = sqlite3.connect(db_file)
+        con.executescript((here / "schema.sql").read_text())
+        con.commit()
+
+        rows = con.execute(
+            "SELECT type, name FROM sqlite_master WHERE type IN ('table', 'index', 'trigger') ORDER BY type, name"
+        )
+        for kind, name in rows:
+            print(f"{kind:<8}{name}")
+      </script></div>
+      <div class="code" data-label="PowerShell"><script type="text/x-code">
+        python db/init_db.py
+      </script></div>
+      <p class="check"><b>Check</b>It lists 1 index, 4 tables and 2 triggers. Stop the Node API before re-running this script later, because it deletes the file.</p>
+    </div>
+
+    <div class="step">
+      <h3>Prove the trigger and constraints work</h3>
+      <div class="code" data-label="db/try_db.py"><script type="text/x-code">
+        import sqlite3
+        from pathlib import Path
+
+        con = sqlite3.connect(Path(__file__).with_name("pulse.db"))
+        con.execute("PRAGMA foreign_keys = ON")
+
+        cur = con.execute(
+            "INSERT INTO jobs (user_id, type, input) VALUES (1, 'prime_count', ?)", ('{"n": 100}',)
+        )
+        job_id = cur.lastrowid
+        con.execute("UPDATE jobs SET status = 'running' WHERE id = ?", (job_id,))
+        con.execute("UPDATE jobs SET status = 'done' WHERE id = ?", (job_id,))
+        con.commit()
+
+        for row in con.execute(
+            "SELECT from_status, to_status FROM job_events WHERE job_id = ? ORDER BY id", (job_id,)
+        ):
+            print("event:", row)
+
+        for bad_sql in [
+            "UPDATE jobs SET status = 'finished' WHERE id = 1",        # breaks CHECK
+            "INSERT INTO jobs (user_id, type, input) VALUES (99, 'prime_count', '{}')",  # no user 99
+        ]:
+            try:
+                con.execute(bad_sql)
+            except sqlite3.IntegrityError as exc:
+                print("refused:", exc)
+      </script></div>
+      <div class="code" data-label="PowerShell"><script type="text/x-code">
+        python db/try_db.py
+      </script></div>
+      <p class="check"><b>Check</b>Three events print: <code>(None, 'queued')</code>, <code>('queued', 'running')</code>, <code>('running', 'done')</code>. Then two lines start with <code>refused:</code>. Run <code>python db/init_db.py</code> again to get a clean database.</p>
+    </div>
+  </section>
+
+  <hr>
+
+  <!-- ============ PHASE 4 ============ -->
+  <section class="phase" id="fastapi" data-chip="4 FastAPI">
+    <div class="phase-head">
+      <h2>Phase 4: The FastAPI worker service</h2>
+      <div class="meta"><span>90 min</span><span class="tag api">FastAPI</span><span class="tag py">Python</span><span class="count"></span></div>
+    </div>
+
+    <div class="insert">
+      <p class="insert-title">Learn first</p>
+      <ul>
+        <li><b>FastAPI</b> turns typed Python functions into HTTP endpoints. Type hints become validation and free interactive docs at <code>/docs</code>.</li>
+        <li><b>Pydantic models</b> describe a request body. Bad input is rejected with <code>422</code> before your function runs.</li>
+        <li><b><code>async def</code> vs <code>def</code></b>: an <code>async def</code> endpoint runs on the event loop, so it must never block. A plain <code>def</code> endpoint runs in a thread pool.</li>
+        <li><b>Dependencies</b> (<code>Depends</code>) are reusable checks such as auth. <b>Lifespan</b> creates shared resources once at startup. <b>BackgroundTasks</b> run work after the response is sent.</li>
+      </ul>
+      <p>Read: <a href="https://fastapi.tiangolo.com/tutorial/" target="_blank" rel="noopener">Tutorial</a> · <a href="https://fastapi.tiangolo.com/async/" target="_blank" rel="noopener">Concurrency and async</a> · <a href="https://fastapi.tiangolo.com/tutorial/background-tasks/" target="_blank" rel="noopener">Background tasks</a> · <a href="https://fastapi.tiangolo.com/advanced/events/" target="_blank" rel="noopener">Lifespan</a> · <a href="https://fastapi.tiangolo.com/tutorial/testing/" target="_blank" rel="noopener">Testing</a></p>
+    </div>
+
+    <div class="step">
+      <h3>Create a virtual environment and install FastAPI</h3>
+      <p>Open a second terminal. This will be your <b>worker</b> terminal.</p>
+      <div class="code" data-label="PowerShell · worker terminal"><script type="text/x-code">
+        cd worker
+        python -m venv .venv
+        .\.venv\Scripts\Activate.ps1
+        pip install "fastapi[standard]" httpx pytest
+      </script></div>
+      <p class="why">If PowerShell refuses to run <code>Activate.ps1</code>, run <code>Set-ExecutionPolicy -Scope CurrentUser RemoteSigned</code> once, then try again.</p>
+      <p class="check"><b>Check</b>Your prompt starts with <code>(.venv)</code>, and <code>fastapi --version</code> prints a version.</p>
+    </div>
+
+    <div class="step">
+      <h3>Hello FastAPI and the free docs</h3>
+      <div class="code" data-label="worker/main.py (first version)"><script type="text/x-code">
+        from fastapi import FastAPI
+
+        app = FastAPI(title="Pulse worker")
+
+
+        @app.get("/health")
+        async def health():
+            return {"ok": True}
+      </script></div>
+      <div class="code" data-label="PowerShell · worker terminal"><script type="text/x-code">
+        fastapi dev main.py --port 8000
+      </script></div>
+      <p>Open <a href="http://localhost:8000/docs" target="_blank" rel="noopener">localhost:8000/docs</a>, expand <code>/health</code>, click <b>Try it out</b>, then <b>Execute</b>.</p>
+      <p class="check"><b>Check</b>The response body is <code>{"ok": true}</code>. <code>fastapi dev</code> reloads when you save, so leave it running.</p>
+    </div>
+
+    <div class="step">
+      <h3>Pure CPU work goes in its own module</h3>
+      <p>Worker processes must be able to import this function, so it lives at the top level of its own file, with no network calls and no shared state.</p>
+      <div class="code" data-label="worker/analyzer.py"><script type="text/x-code">
+        import re
+        from collections import Counter
+
+        WORD = re.compile(r"[a-z]{4,}")
+
+
+        def count_words(text: str) -> dict[str, int]:
+            """Pure CPU work: safe to run in another process."""
+            return dict(Counter(WORD.findall(text.lower())))
+      </script></div>
+      <p class="check"><b>Check</b><code>python -c "from analyzer import count_words; print(count_words('Pulse pulse react'))"</code> prints <code>{'pulse': 2, 'react': 1}</code>.</p>
+    </div>
+
+    <div class="step">
+      <h3>Pydantic models, body and query validation</h3>
+      <p>Add these to <code>main.py</code>:</p>
+      <div class="code" data-label="worker/main.py (add)"><script type="text/x-code">
+        from collections import Counter
+
+        from fastapi import Query
+        from pydantic import BaseModel, Field
+
+        from analyzer import count_words
+
+
+        class TextIn(BaseModel):
+            text: str = Field(min_length=1, max_length=100_000)
+
+
+        @app.post("/analyze")
+        def analyze(body: TextIn, top: int = Query(10, ge=1, le=50)):
+            counts = Counter(count_words(body.text))
+            return {"top": counts.most_common(top)}
+      </script></div>
+      <p>In <code>/docs</code>, try <code>/analyze</code> with <code>{"text": "pulse pulse react"}</code> and <code>top = 1</code>. Then try an empty text, and <code>top = 99</code>.</p>
+      <p class="check"><b>Check</b>The good request returns <code>{"top": [["pulse", 2]]}</code>. Both bad ones return <code>422</code> with a message saying which field is wrong. You wrote no validation code yourself.</p>
+    </div>
+
+    <div class="step">
+      <h3>Block the FastAPI event loop, then fix it</h3>
+      <p>Add this deliberately wrong endpoint:</p>
+      <div class="code" data-label="worker/main.py (temporary)"><script type="text/x-code">
+        import time
+
+
+        @app.get("/block")
+        async def block():
+            time.sleep(3)  # WRONG inside async def: freezes the event loop
+            return {"slept": 3}
+      </script></div>
+      <p>Open <a href="http://localhost:8000/block" target="_blank" rel="noopener">/block</a> in one browser tab and <a href="http://localhost:8000/health" target="_blank" rel="noopener">/health</a> in another straight away. <code>/health</code> waits too. Now fix it in two ways and test each one:</p>
+      <ul>
+        <li><b>Fix A:</b> change <code>async def block()</code> to <code>def block()</code>. FastAPI now runs it in a thread.</li>
+        <li><b>Fix B:</b> keep <code>async def</code> and use <code>await asyncio.sleep(3)</code> (add <code>import asyncio</code>).</li>
+      </ul>
+      <p class="check"><b>Check</b>With either fix, <code>/health</code> answers instantly while <code>/block</code> waits. This is the same lesson as <code>block.js</code> in Phase 1. Delete <code>/block</code> when you are done.</p>
+    </div>
+
+    <div class="step">
+      <h3>The full worker: lifespan, dependency, background job, webhook</h3>
+      <p>Replace <code>main.py</code> with the full version. Read the comments: each one marks a concept from this phase.</p>
+      <div class="code" data-label="worker/main.py (full)"><script type="text/x-code">
+        import asyncio
+        import logging
+        import os
+        import time
+        from collections import Counter
+        from concurrent.futures import ProcessPoolExecutor
+        from contextlib import asynccontextmanager
+
+        import httpx
+        from fastapi import BackgroundTasks, Depends, FastAPI, Header, HTTPException, Query
+        from pydantic import BaseModel, Field, HttpUrl
+
+        from analyzer import count_words
+
+        log = logging.getLogger("uvicorn.error")
+        NODE_URL = os.getenv("NODE_URL", "http://localhost:4000")
+        INTERNAL_TOKEN = os.getenv("INTERNAL_TOKEN", "dev-secret")
+
+
+        # LIFESPAN: create shared resources once, close them on shutdown
+        @asynccontextmanager
+        async def lifespan(app: FastAPI):
+            app.state.pool = ProcessPoolExecutor(max_workers=4)
+            app.state.http = httpx.AsyncClient(
+                timeout=10, follow_redirects=True, headers={"User-Agent": "PulseLearningApp/0.1"}
+            )
+            yield
+            await app.state.http.aclose()
+            app.state.pool.shutdown()
+
+
+        app = FastAPI(title="Pulse worker", lifespan=lifespan)
+
+
+        # MODELS: validation for free
+        class TextIn(BaseModel):
+            text: str = Field(min_length=1, max_length=100_000)
+
+
+        class ProcessIn(BaseModel):
+            job_id: int
+            urls: list[HttpUrl] = Field(min_length=1, max_length=10)
+
+
+        # DEPENDENCY: only Node may call internal endpoints
+        def require_internal(x_internal_token: str = Header()):
+            if x_internal_token != INTERNAL_TOKEN:
+                raise HTTPException(status_code=401, detail="Bad internal token")
+
+
+        @app.get("/health")
+        async def health():
+            return {"ok": True}
+
+
+        @app.post("/analyze")
+        def analyze(body: TextIn, top: int = Query(10, ge=1, le=50)):
+            counts = Counter(count_words(body.text))
+            return {"top": counts.most_common(top)}
+
+
+        # 202 = "accepted, working on it". The work continues after the response.
+        @app.post("/process", status_code=202, dependencies=[Depends(require_internal)])
+        async def process(body: ProcessIn, bg: BackgroundTasks):
+            bg.add_task(run_job, body.job_id, [str(u) for u in body.urls])
+            return {"accepted": body.job_id}
+
+
+        async def fetch_text(client: httpx.AsyncClient, url: str) -> str:
+            response = await client.get(url)
+            response.raise_for_status()
+            return response.text
+
+
+        async def run_job(job_id: int, urls: list[str]) -> None:
+            started = time.perf_counter()
+            try:
+                await report(job_id, {"status": "running"})
+
+                # IO-bound: fetch every URL at the same time on one thread
+                texts = await asyncio.gather(*(fetch_text(app.state.http, u) for u in urls))
+
+                # CPU-bound: count words in parallel processes (beats the GIL)
+                loop = asyncio.get_running_loop()
+                parts = await asyncio.gather(
+                    *(loop.run_in_executor(app.state.pool, count_words, t) for t in texts)
+                )
+
+                total = sum((Counter(p) for p in parts), Counter())
+                output = {"pages": len(texts), "top": total.most_common(20)}
+                duration = round((time.perf_counter() - started) * 1000)
+                await report(job_id, {"status": "done", "output": output, "durationMs": duration})
+            except Exception as exc:
+                log.exception("job %s failed", job_id)
+                await report(job_id, {"status": "failed", "output": {"error": str(exc)}})
+
+
+        # WEBHOOK: tell Node what happened (an event crossing services)
+        async def report(job_id: int, payload: dict) -> None:
+            try:
+                await app.state.http.post(
+                    f"{NODE_URL}/internal/jobs/{job_id}/status",
+                    json=payload,
+                    headers={"X-Internal-Token": INTERNAL_TOKEN},
+                )
+            except httpx.HTTPError as exc:
+                log.warning("could not reach Node for job %s: %s", job_id, exc)
+      </script></div>
+      <p>In <code>/docs</code>, call <code>/process</code> with header <code>x-internal-token</code> = <code>dev-secret</code> and body <code>{"job_id": 999, "urls": ["https://example.com"]}</code>.</p>
+      <p class="check"><b>Check</b>You get <code>202</code> straight away. The worker terminal then logs <code>could not reach Node for job 999</code>. That is expected because Node does not exist yet. With a wrong token you get <code>401</code>.</p>
+    </div>
+
+    <div class="step">
+      <h3>Write tests</h3>
+      <div class="code" data-label="worker/test_main.py"><script type="text/x-code">
+        from fastapi.testclient import TestClient
+
+        from main import app
+
+        client = TestClient(app)
+
+
+        def test_health():
+            assert client.get("/health").json() == {"ok": True}
+
+
+        def test_analyze_counts_words():
+            response = client.post("/analyze?top=1", json={"text": "pulse pulse react"})
+            assert response.status_code == 200
+            assert response.json()["top"] == [["pulse", 2]]
+
+
+        def test_analyze_rejects_empty_text():
+            assert client.post("/analyze", json={"text": ""}).status_code == 422
+
+
+        def test_process_rejects_wrong_token():
+            response = client.post(
+                "/process",
+                json={"job_id": 1, "urls": ["https://example.com"]},
+                headers={"X-Internal-Token": "nope"},
+            )
+            assert response.status_code == 401
+      </script></div>
+      <div class="code" data-label="PowerShell · new terminal, in worker with venv active"><script type="text/x-code">
+        pytest -q
+      </script></div>
+      <p class="check"><b>Check</b><code>4 passed</code>. Add one more test of your own, for example <code>top=0</code> returns <code>422</code>.</p>
+    </div>
+  </section>
+
+  <hr>
+
+  <!-- ============ PHASE 5 ============ -->
+  <section class="phase" id="node" data-chip="5 Node API">
+    <div class="phase-head">
+      <h2>Phase 5: The Node API in TypeScript</h2>
+      <div class="meta"><span>60 min</span><span class="tag node">Node</span><span class="tag ts">TypeScript</span><span class="tag sql">SQL</span><span class="count"></span></div>
+    </div>
+
+    <div class="insert">
+      <p class="insert-title">Learn first</p>
+      <ul>
+        <li>Express maps <b>method + path</b> to a handler: <code>app.get('/jobs', handler)</code>.</li>
+        <li><b>REST</b>: <code>GET</code> reads, <code>POST</code> creates. Status codes carry meaning: <code>201</code> created, <code>400</code> bad input, <code>401</code> not allowed, <code>204</code> done with nothing to return.</li>
+        <li><code>better-sqlite3</code> is <b>synchronous</b> on purpose. A local SQLite query takes microseconds, so a short block is fine. A remote database would need async calls.</li>
+        <li>Prepared statements with <code>?</code> placeholders stop SQL injection. Never build SQL by joining strings with user input.</li>
+      </ul>
+      <p>Read: <a href="https://expressjs.com/en/guide/routing.html" target="_blank" rel="noopener">Express routing</a> · <a href="https://github.com/WiseLibs/better-sqlite3/blob/master/docs/api.md" target="_blank" rel="noopener">better-sqlite3 API</a></p>
+    </div>
+
+    <div class="step">
+      <h3>Create the Node project</h3>
+      <p>Open a third terminal. This is your <b>api</b> terminal.</p>
+      <div class="code" data-label="PowerShell · api terminal"><script type="text/x-code">
+        cd api
+        npm init -y
+        npm i express better-sqlite3 cors
+        npm i -D typescript tsx @types/node @types/express @types/better-sqlite3 @types/cors
+      </script></div>
+      <p>In <code>api/package.json</code>, add <code>"type": "module"</code> and replace <code>"scripts"</code> with:</p>
+      <div class="code" data-label="api/package.json (part)"><script type="text/x-code">
+        "type": "module",
+        "scripts": {
+          "dev": "tsx watch src/index.ts",
+          "typecheck": "tsc --noEmit"
+        },
+      </script></div>
+      <div class="code" data-label="api/tsconfig.json"><script type="text/x-code">
+        {
+          "compilerOptions": {
+            "target": "ES2022",
+            "module": "NodeNext",
+            "moduleResolution": "NodeNext",
+            "strict": true,
+            "esModuleInterop": true,
+            "skipLibCheck": true,
+            "noEmit": true
+          },
+          "include": ["src"]
+        }
+      </script></div>
+      <p class="why">If <code>better-sqlite3</code> fails to install on Windows, check you are on a Node LTS version. As a fallback, Node 22+ has a built-in <code>node:sqlite</code> module with <code>DatabaseSync</code>, which works in almost the same way.</p>
+      <p class="check"><b>Check</b><code>api/node_modules</code> exists and <code>npm ls express</code> prints a version.</p>
+    </div>
+
+    <div class="step">
+      <h3>Shared types</h3>
+      <div class="code" data-label="api/src/types.ts"><script type="text/x-code">
+        export type JobStatus = 'queued' | 'running' | 'done' | 'failed';
+
+        export type JobInput =
+          | { type: 'prime_count'; n: number }
+          | { type: 'url_wordcount'; urls: string[] };
+
+        export interface Job {
+          id: number;
+          userId: number;
+          input: JobInput;
+          status: JobStatus;
+          output: unknown;
+          durationMs: number | null;
+          createdAt: string;
+          updatedAt: string;
+        }
+
+        export interface JobEvent {
+          fromStatus: JobStatus | null;
+          toStatus: JobStatus;
+          at: string;
+        }
+      </script></div>
+      <p class="check"><b>Check</b>You can point at the discriminated union and explain what <code>unknown</code> means for <code>output</code>.</p>
+    </div>
+
+    <div class="step">
+      <h3>The data layer</h3>
+      <p>All SQL lives in one file. Every other file calls these functions.</p>
+      <div class="code" data-label="api/src/db.ts"><script type="text/x-code">
+        import Database from 'better-sqlite3';
+        import { fileURLToPath } from 'node:url';
+        import type { Job, JobEvent, JobInput, JobStatus } from './types.js';
+
+        const dbPath = fileURLToPath(new URL('../../db/pulse.db', import.meta.url));
+        export const db = new Database(dbPath);
+        db.pragma('journal_mode = WAL');
+        db.pragma('foreign_keys = ON'); // SQLite needs this on every connection
+
+        interface JobRow {
+          id: number;
+          user_id: number;
+          input: string;
+          status: JobStatus;
+          created_at: string;
+          updated_at: string;
+          output: string | null;
+          duration_ms: number | null;
+        }
+
+        function toJob(r: JobRow): Job {
+          return {
+            id: r.id,
+            userId: r.user_id,
+            input: JSON.parse(r.input) as JobInput,
+            status: r.status,
+            output: r.output ? JSON.parse(r.output) : null,
+            durationMs: r.duration_ms,
+            createdAt: r.created_at,
+            updatedAt: r.updated_at,
+          };
+        }
+
+        const SELECT_JOB = `
+          SELECT j.*, r.output, r.duration_ms
+          FROM jobs j LEFT JOIN job_results r ON r.job_id = j.id`;
+
+        export function listJobs(): Job[] {
+          const rows = db.prepare(`${SELECT_JOB} ORDER BY j.id DESC LIMIT 50`).all() as JobRow[];
+          return rows.map(toJob);
+        }
+
+        export function getJob(id: number): Job | undefined {
+          const row = db.prepare(`${SELECT_JOB} WHERE j.id = ?`).get(id) as JobRow | undefined;
+          return row && toJob(row);
+        }
+
+        export function createJob(userId: number, input: JobInput): Job {
+          const info = db
+            .prepare('INSERT INTO jobs (user_id, type, input) VALUES (?, ?, ?)')
+            .run(userId, input.type, JSON.stringify(input));
+          return getJob(Number(info.lastInsertRowid))!;
+        }
+
+        // A transaction: both writes succeed together or not at all
+        export const setStatus = db.transaction(
+          (id: number, status: JobStatus, output?: unknown, durationMs?: number) => {
+            db.prepare('UPDATE jobs SET status = ? WHERE id = ?').run(status, id);
+            if (output !== undefined) {
+              db.prepare('INSERT OR REPLACE INTO job_results (job_id, output, duration_ms) VALUES (?, ?, ?)')
+                .run(id, JSON.stringify(output), durationMs ?? null);
+            }
+          },
+        );
+
+        export function listEvents(jobId: number): JobEvent[] {
+          return db
+            .prepare('SELECT from_status AS fromStatus, to_status AS toStatus, at FROM job_events WHERE job_id = ? ORDER BY id')
+            .all(jobId) as JobEvent[];
+        }
+      </script></div>
+      <p class="why">Imports end in <code>.js</code> even though the files are <code>.ts</code>. That is how Node’s module system (<code>NodeNext</code>) works, and <code>tsx</code> maps it to the right file.</p>
+      <p class="check"><b>Check</b><code>npm run typecheck</code> shows no errors.</p>
+    </div>
+
+    <div class="step">
+      <h3>Routes with input validation</h3>
+      <div class="code" data-label="api/src/index.ts (first version)"><script type="text/x-code">
+        import express from 'express';
+        import cors from 'cors';
+        import { createJob, listEvents, listJobs } from './db.js';
+        import type { JobInput } from './types.js';
+
+        const app = express();
+        app.use(cors({ origin: 'http://localhost:5173' }));
+        app.use(express.json());
+
+        app.get('/health', (_req, res) => {
+          res.json({ ok: true });
+        });
+
+        app.get('/jobs', (_req, res) => {
+          res.json(listJobs());
+        });
+
+        app.get('/jobs/:id/events', (req, res) => {
+          res.json(listEvents(Number(req.params.id)));
+        });
+
+        app.post('/jobs', (req, res) => {
+          const input = parseInput(req.body);
+          if (typeof input === 'string') {
+            res.status(400).json({ error: input });
+            return;
+          }
+          const job = createJob(1, input); // user 1 = the demo user
+          res.status(201).json(job);
+        });
+
+        app.listen(4000, () => console.log('API on http://localhost:4000'));
+
+        // Never trust the client: check the shape at runtime, TypeScript can't do that
+        function parseInput(body: unknown): JobInput | string {
+          const b = body as Record<string, unknown> | undefined;
+          if (b?.type === 'prime_count') {
+            const n = Number(b.n);
+            return Number.isInteger(n) && n >= 2 && n <= 20_000_000
+              ? { type: 'prime_count', n }
+              : 'n must be a whole number from 2 to 20,000,000';
+          }
+          if (b?.type === 'url_wordcount') {
+            const urls = Array.isArray(b.urls)
+              ? b.urls.filter((u): u is string => typeof u === 'string' && /^https?:\/\//.test(u))
+              : [];
+            return urls.length >= 1 && urls.length <= 10
+              ? { type: 'url_wordcount', urls }
+              : 'Give 1 to 10 URLs that start with http:// or https://';
+          }
+          return 'type must be prime_count or url_wordcount';
+        }
+      </script></div>
+      <div class="code" data-label="PowerShell · api terminal"><script type="text/x-code">
+        npm run dev
+      </script></div>
+      <p>From another terminal, create a job and list jobs:</p>
+      <div class="code" data-label="PowerShell"><script type="text/x-code">
+        Invoke-RestMethod -Method Post -Uri http://localhost:4000/jobs -ContentType 'application/json' -Body '{"type":"prime_count","n":1000}'
+        Invoke-RestMethod http://localhost:4000/jobs
+        Invoke-RestMethod -Method Post -Uri http://localhost:4000/jobs -ContentType 'application/json' -Body '{"type":"prime_count","n":-5}'
+      </script></div>
+      <p class="check"><b>Check</b>The first call returns a job with status <code>queued</code>. The list shows it. The third call fails with <code>400</code> and your error message. Nothing runs the job yet; that is the next phase.</p>
+    </div>
+  </section>
+
+  <hr>
+
+  <!-- ============ PHASE 6 ============ -->
+  <section class="phase" id="events" data-chip="6 Events">
+    <div class="phase-head">
+      <h2>Phase 6: Events, live push and worker threads</h2>
+      <div class="meta"><span>60 min</span><span class="tag node">Node</span><span class="tag ts">TypeScript</span><span class="tag api">FastAPI</span><span class="count"></span></div>
+    </div>
+
+    <div class="insert">
+      <p class="insert-title">Learn first</p>
+      <ul>
+        <li><b>Event</b>: “something happened.” The code that emits it does not know or care who listens. That keeps parts of the app separate.</li>
+        <li><b>Trigger</b>: anything that starts work in response, such as a database trigger, a listener, or a webhook call from another service.</li>
+        <li><b>Server-Sent Events (SSE)</b>: the browser keeps one HTTP connection open and the server pushes text messages down it. Simpler than WebSockets when only the server talks.</li>
+        <li><b>worker_threads</b>: real extra threads in Node for CPU-heavy work, so the event loop stays free.</li>
+      </ul>
+      <p>Read: <a href="https://nodejs.org/api/events.html" target="_blank" rel="noopener">Node events</a> · <a href="https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events/Using_server-sent_events" target="_blank" rel="noopener">Using SSE</a> · <a href="https://nodejs.org/api/worker_threads.html" target="_blank" rel="noopener">worker_threads</a></p>
+    </div>
+
+    <div class="step">
+      <h3>A typed event bus</h3>
+      <div class="code" data-label="api/src/events.ts"><script type="text/x-code">
+        import { EventEmitter } from 'node:events';
+        import type { Job } from './types.js';
+
+        type Events = {
+          'job:created': [Job];
+          'job:updated': [Job];
+        };
+
+        export const bus = new EventEmitter<Events>();
+      </script></div>
+      <p class="check"><b>Check</b>In VS Code, typing <code>bus.emit('</code> suggests only your two event names.</p>
+    </div>
+
+    <div class="step">
+      <h3>Push events to the browser with SSE</h3>
+      <div class="code" data-label="api/src/sse.ts"><script type="text/x-code">
+        import type { Request, Response } from 'express';
+        import { bus } from './events.js';
+        import type { Job } from './types.js';
+
+        const clients = new Set<Response>();
+
+        export function sseHandler(req: Request, res: Response) {
+          res.set({
+            'Content-Type': 'text/event-stream',
+            'Cache-Control': 'no-cache',
+            Connection: 'keep-alive',
+          });
+          res.flushHeaders();
+          res.write('retry: 2000\n\n'); // reconnect after 2 s if the connection drops
+          clients.add(res);
+          req.on('close', () => clients.delete(res));
+        }
+
+        function broadcast(job: Job) {
+          const message = `data: ${JSON.stringify(job)}\n\n`; // SSE format: "data: ..." + blank line
+          for (const res of clients) res.write(message);
+        }
+
+        bus.on('job:created', broadcast);
+        bus.on('job:updated', broadcast);
+      </script></div>
+      <p class="check"><b>Check</b>You can explain why each message ends with <code>\n\n</code>.</p>
+    </div>
+
+    <div class="step">
+      <h3>The wrong way first: count primes on the main thread</h3>
+      <p>Create the job runner with the CPU work done directly on the event loop:</p>
+      <div class="code" data-label="api/src/jobs.ts (temporary)"><script type="text/x-code">
+        import { bus } from './events.js';
+        import { getJob, setStatus } from './db.js';
+        import type { JobStatus } from './types.js';
+
+        export function updateJob(id: number, status: JobStatus, output?: unknown, durationMs?: number) {
+          setStatus(id, status, output, durationMs);
+          const job = getJob(id);
+          if (job) bus.emit('job:updated', job);
+        }
+
+        function countPrimes(n: number): number {
+          let count = 0;
+          for (let i = 2; i <= n; i++) {
+            let prime = true;
+            for (let j = 2; j * j <= i; j++) if (i % j === 0) { prime = false; break; }
+            if (prime) count++;
+          }
+          return count;
+        }
+
+        bus.on('job:created', (job) => {
+          if (job.input.type !== 'prime_count') return;
+          updateJob(job.id, 'running');
+          const started = performance.now();
+          const primes = countPrimes(job.input.n); // BLOCKS the only thread
+          updateJob(job.id, 'done', { n: job.input.n, primes }, Math.round(performance.now() - started));
+        });
+      </script></div>
+      <p>Wire it into <code>index.ts</code>: add these imports at the top, the SSE route, and emit the event after creating a job.</p>
+      <div class="code" data-label="api/src/index.ts (changes)"><script type="text/x-code">
+        import { bus } from './events.js';
+        import { sseHandler } from './sse.js';
+        import './jobs.js'; // importing it registers the listener
+
+        app.get('/events', sseHandler);
+
+        // inside app.post('/jobs'), right after createJob(...):
+        bus.emit('job:created', job);
+      </script></div>
+      <p>Now submit a big job and immediately hit <code>/health</code>:</p>
+      <div class="code" data-label="PowerShell"><script type="text/x-code">
+        Invoke-RestMethod -Method Post -Uri http://localhost:4000/jobs -ContentType 'application/json' -Body '{"type":"prime_count","n":15000000}'
+        Measure-Command { Invoke-RestMethod http://localhost:4000/health }
+      </script></div>
+      <p class="check"><b>Check</b>The job request itself hangs for seconds, and <code>/health</code> is just as slow. Your whole server froze for one job. Same lesson as <code>block.js</code>.</p>
+    </div>
+
+    <div class="step">
+      <h3>The right way: move the work to a worker thread</h3>
+      <p>The worker is a plain <code>.mjs</code> file, so no TypeScript tooling is needed inside the thread.</p>
+      <div class="code" data-label="api/src/workers/prime.worker.mjs"><script type="text/x-code">
+        import { parentPort, workerData } from 'node:worker_threads';
+
+        function countPrimes(n) {
+          let count = 0;
+          for (let i = 2; i <= n; i++) {
+            let prime = true;
+            for (let j = 2; j * j <= i; j++) if (i % j === 0) { prime = false; break; }
+            if (prime) count++;
+          }
+          return count;
+        }
+
+        parentPort.postMessage(countPrimes(workerData.n));
+      </script></div>
+      <p>Replace <code>jobs.ts</code>. It now also hands URL jobs to FastAPI:</p>
+      <div class="code" data-label="api/src/jobs.ts (final)"><script type="text/x-code">
+        import { Worker } from 'node:worker_threads';
+        import { bus } from './events.js';
+        import { getJob, setStatus } from './db.js';
+        import type { JobStatus } from './types.js';
+
+        const WORKER_URL = process.env.WORKER_URL ?? 'http://localhost:8000';
+        export const INTERNAL_TOKEN = process.env.INTERNAL_TOKEN ?? 'dev-secret';
+
+        export function updateJob(id: number, status: JobStatus, output?: unknown, durationMs?: number) {
+          setStatus(id, status, output, durationMs);
+          const job = getJob(id);
+          if (job) bus.emit('job:updated', job);
+        }
+
+        function runPrimeWorker(n: number): Promise<number> {
+          return new Promise((resolve, reject) => {
+            const worker = new Worker(new URL('./workers/prime.worker.mjs', import.meta.url), {
+              workerData: { n },
+            });
+            worker.once('message', resolve);
+            worker.once('error', reject);
+          });
+        }
+
+        bus.on('job:created', async (job) => {
+          const { input } = job;
+
+          if (input.type === 'prime_count') {
+            updateJob(job.id, 'running');
+            const started = performance.now();
+            try {
+              const primes = await runPrimeWorker(input.n); // another thread does the maths
+              updateJob(job.id, 'done', { n: input.n, primes }, Math.round(performance.now() - started));
+            } catch (err) {
+              updateJob(job.id, 'failed', { error: String(err) });
+            }
+            return;
+          }
+
+          // url_wordcount: hand off to FastAPI and return. FastAPI calls us back.
+          try {
+            const res = await fetch(`${WORKER_URL}/process`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', 'X-Internal-Token': INTERNAL_TOKEN },
+              body: JSON.stringify({ job_id: job.id, urls: input.urls }),
+            });
+            if (!res.ok) throw new Error(`worker replied ${res.status}`);
+          } catch (err) {
+            updateJob(job.id, 'failed', { error: `Python worker unreachable: ${String(err)}` });
+          }
+        });
+      </script></div>
+      <p class="check"><b>Check</b>Repeat the 15,000,000 test. The job request returns instantly with <code>queued</code>, and <code>/health</code> answers in a few milliseconds while the maths runs.</p>
+    </div>
+
+    <div class="step">
+      <h3>Receive the webhook from FastAPI</h3>
+      <p>Add this route to <code>index.ts</code>, and import <code>INTERNAL_TOKEN</code> and <code>updateJob</code> from <code>./jobs.js</code> (replace the bare <code>import './jobs.js'</code>) plus the <code>JobStatus</code> type:</p>
+      <div class="code" data-label="api/src/index.ts (add)"><script type="text/x-code">
+        import { INTERNAL_TOKEN, updateJob } from './jobs.js';
+        import type { JobInput, JobStatus } from './types.js';
+
+        app.post('/internal/jobs/:id/status', (req, res) => {
+          if (req.get('X-Internal-Token') !== INTERNAL_TOKEN) {
+            res.status(401).json({ error: 'Bad internal token' });
+            return;
+          }
+          const { status, output, durationMs } = req.body as {
+            status: JobStatus;
+            output?: unknown;
+            durationMs?: number;
+          };
+          const allowed: JobStatus[] = ['running', 'done', 'failed'];
+          if (!allowed.includes(status)) {
+            res.status(400).json({ error: 'status must be running, done or failed' });
+            return;
+          }
+          updateJob(Number(req.params.id), status, output, durationMs);
+          res.sendStatus(204);
+        });
+      </script></div>
+      <p>Watch the live stream in one terminal while you submit a URL job from another. Keep FastAPI running.</p>
+      <div class="code" data-label="PowerShell · terminal A"><script type="text/x-code">
+        curl.exe -N http://localhost:4000/events
+      </script></div>
+      <div class="code" data-label="PowerShell · terminal B"><script type="text/x-code">
+        Invoke-RestMethod -Method Post -Uri http://localhost:4000/jobs -ContentType 'application/json' -Body '{"type":"url_wordcount","urls":["https://en.wikipedia.org/wiki/Python_(programming_language)","https://en.wikipedia.org/wiki/JavaScript"]}'
+      </script></div>
+      <p class="check"><b>Check</b>Terminal A prints three <code>data:</code> lines for the job: <code>queued</code>, <code>running</code>, then <code>done</code> with the top words. Run <code>npm run typecheck</code>: no errors.</p>
+    </div>
+  </section>
+
+  <hr>
+
+  <!-- ============ PHASE 7 ============ -->
+  <section class="phase" id="react" data-chip="7 React">
+    <div class="phase-head">
+      <h2>Phase 7: The React frontend</h2>
+      <div class="meta"><span>75 min</span><span class="tag react">React</span><span class="tag ts">TypeScript</span><span class="count"></span></div>
+    </div>
+
+    <div class="insert">
+      <p class="insert-title">Learn first</p>
+      <ul>
+        <li>A <b>component</b> is a function that returns UI. <b>Props</b> come in from the parent. <b>State</b> (<code>useState</code>) is data that re-draws the UI when it changes.</li>
+        <li><code>useEffect</code> connects your component to the outside world (fetching, subscriptions). Its <b>cleanup</b> function disconnects it.</li>
+        <li>Never change state in place. Make a new array or object: <code>setJobs(prev =&gt; [job, ...prev])</code>.</li>
+      </ul>
+      <p>Read: <a href="https://react.dev/learn" target="_blank" rel="noopener">React quick start</a> · <a href="https://react.dev/learn/synchronizing-with-effects" target="_blank" rel="noopener">Synchronizing with effects</a> · <a href="https://vite.dev/guide/" target="_blank" rel="noopener">Vite guide</a></p>
+    </div>
+
+    <div class="step">
+      <h3>Create the Vite + React + TypeScript app</h3>
+      <div class="code" data-label="PowerShell · from pulse"><script type="text/x-code">
+        Remove-Item web
+        npm create vite@latest web -- --template react-ts
+        cd web
+        npm install
+        npm run dev
+      </script></div>
+      <p class="why">If Vite asks extra questions (for example about an experimental bundler), choose the default or “No”. If it offers to install and start for you, that is fine too.</p>
+      <p class="check"><b>Check</b><a href="http://localhost:5173" target="_blank" rel="noopener">localhost:5173</a> shows the Vite + React starter page.</p>
+    </div>
+
+    <div class="step">
+      <h3>Types and a typed API client</h3>
+      <div class="code" data-label="PowerShell · from pulse"><script type="text/x-code">
+        Copy-Item api/src/types.ts web/src/types.ts
+      </script></div>
+      <p class="why">Copying is fine for learning. Bigger projects share types through a common package, or generate them from the FastAPI OpenAPI schema.</p>
+      <div class="code" data-label="web/src/api.ts"><script type="text/x-code">
+        import type { Job, JobEvent, JobInput } from './types';
+
+        export const API_URL = 'http://localhost:4000';
+
+        async function request<T>(path: string, init?: RequestInit): Promise<T> {
+          const res = await fetch(`${API_URL}${path}`, {
+            headers: { 'Content-Type': 'application/json' },
+            ...init,
+          });
+          const body = await res.json().catch(() => ({}));
+          if (!res.ok) throw new Error(body.error ?? `Request failed with ${res.status}`);
+          return body as T;
+        }
+
+        export const getJobs = () => request<Job[]>('/jobs');
+        export const getJobEvents = (id: number) => request<JobEvent[]>(`/jobs/${id}/events`);
+        export const createJob = (input: JobInput) =>
+          request<Job>('/jobs', { method: 'POST', body: JSON.stringify(input) });
+      </script></div>
+      <p class="check"><b>Check</b>No red underlines in VS Code. The generic <code>request&lt;T&gt;</code> means every call returns the right type.</p>
+    </div>
+
+    <div class="step">
+      <h3>The job form</h3>
+      <div class="code" data-label="web/src/components/JobForm.tsx"><script type="text/x-code">
+        import { useState, type FormEvent } from 'react';
+        import { createJob } from '../api';
+        import type { Job, JobInput } from '../types';
+
+        export default function JobForm({ onCreated }: { onCreated: (job: Job) => void }) {
+          const [type, setType] = useState<JobInput['type']>('prime_count');
+          const [n, setN] = useState('10000000');
+          const [urls, setUrls] = useState(
+            'https://en.wikipedia.org/wiki/Python_(programming_language)\nhttps://en.wikipedia.org/wiki/JavaScript',
+          );
+          const [error, setError] = useState<string | null>(null);
+          const [busy, setBusy] = useState(false);
+
+          async function submit(e: FormEvent) {
+            e.preventDefault();
+            setError(null);
+            setBusy(true);
+            const input: JobInput =
+              type === 'prime_count'
+                ? { type, n: Number(n) }
+                : { type, urls: urls.split('\n').map((u) => u.trim()).filter(Boolean) };
+            try {
+              onCreated(await createJob(input));
+            } catch (err) {
+              setError((err as Error).message);
+            } finally {
+              setBusy(false);
+            }
+          }
+
+          return (
+            <form onSubmit={submit}>
+              <select value={type} onChange={(e) => setType(e.target.value as JobInput['type'])}>
+                <option value="prime_count">Count primes (Node worker thread)</option>
+                <option value="url_wordcount">Word count of web pages (Python)</option>
+              </select>
+              {type === 'prime_count' ? (
+                <input type="number" value={n} onChange={(e) => setN(e.target.value)} />
+              ) : (
+                <textarea rows={3} value={urls} onChange={(e) => setUrls(e.target.value)} />
+              )}
+              <button disabled={busy}>{busy ? 'Submitting…' : 'Run job'}</button>
+              {error && <p className="error">{error}</p>}
+            </form>
+          );
+        }
+      </script></div>
+      <p class="check"><b>Check</b>You can explain how TypeScript knows <code>n</code> belongs to the <code>prime_count</code> branch.</p>
+    </div>
+
+    <div class="step">
+      <h3>The job list with event history</h3>
+      <div class="code" data-label="web/src/components/JobList.tsx"><script type="text/x-code">
+        import { useState } from 'react';
+        import { getJobEvents } from '../api';
+        import type { Job, JobEvent } from '../types';
+
+        export default function JobList({ jobs }: { jobs: Job[] }) {
+          const [openId, setOpenId] = useState<number | null>(null);
+          const [events, setEvents] = useState<JobEvent[]>([]);
+
+          async function toggle(id: number) {
+            if (openId === id) {
+              setOpenId(null);
+              return;
+            }
+            setOpenId(id);
+            setEvents(await getJobEvents(id));
+          }
+
+          if (jobs.length === 0) return <p>No jobs yet. Run one above.</p>;
+
+          return (
+            <ul className="jobs">
+              {jobs.map((job) => (
+                <li key={job.id}>
+                  <button className="row" onClick={() => toggle(job.id)}>
+                    <span>#{job.id}</span>
+                    <span>
+                      {job.input.type === 'prime_count'
+                        ? `Primes up to ${job.input.n.toLocaleString()}`
+                        : `${job.input.urls.length} web page(s)`}
+                    </span>
+                    <span className={`badge ${job.status}`}>{job.status}</span>
+                    <span>{job.durationMs != null ? `${job.durationMs} ms` : '—'}</span>
+                  </button>
+                  {openId === job.id && (
+                    <div className="detail">
+                      <pre>{JSON.stringify(job.output, null, 2)}</pre>
+                      <ol>
+                        {events.map((ev, i) => (
+                          <li key={i}>{ev.fromStatus ?? 'new'} → {ev.toStatus} at {ev.at}</li>
+                        ))}
+                      </ol>
+                    </div>
+                  )}
+                </li>
+              ))}
+            </ul>
+          );
+        }
+      </script></div>
+      <p class="check"><b>Check</b>You can say why the list uses <code>key={job.id}</code> and not the array index.</p>
+    </div>
+
+    <div class="step">
+      <h3>App: initial load plus live updates</h3>
+      <div class="code" data-label="web/src/App.tsx"><script type="text/x-code">
+        import { useEffect, useState } from 'react';
+        import { API_URL, getJobs } from './api';
+        import type { Job } from './types';
+        import JobForm from './components/JobForm';
+        import JobList from './components/JobList';
+
+        function upsert(list: Job[], job: Job): Job[] {
+          return list.some((j) => j.id === job.id)
+            ? list.map((j) => (j.id === job.id ? job : j))
+            : [job, ...list];
+        }
+
+        export default function App() {
+          const [jobs, setJobs] = useState<Job[]>([]);
+          const [live, setLive] = useState(false);
+
+          // 1. load what already exists
+          useEffect(() => {
+            getJobs().then(setJobs).catch(console.error);
+          }, []);
+
+          // 2. subscribe to changes; the cleanup closes the connection
+          useEffect(() => {
+            const es = new EventSource(`${API_URL}/events`);
+            es.onopen = () => setLive(true);
+            es.onerror = () => setLive(false);
+            es.onmessage = (e) => setJobs((prev) => upsert(prev, JSON.parse(e.data) as Job));
+            return () => es.close();
+          }, []);
+
+          return (
+            <main className="app">
+              <header>
+                <h1>Pulse</h1>
+                <span className={live ? 'dot on' : 'dot'}>{live ? '● Live' : '○ Offline'}</span>
+              </header>
+              <JobForm onCreated={(job) => setJobs((prev) => (prev.some((j) => j.id === job.id) ? prev : [job, ...prev]))} />
+              <JobList jobs={jobs} />
+            </main>
+          );
+        }
+      </script></div>
+      <div class="code" data-label="web/src/index.css (replace everything)"><script type="text/x-code">
+        :root { font-family: system-ui, sans-serif; color-scheme: light dark; }
+        body { margin: 0; }
+        .app { max-width: 760px; margin: 2rem auto; padding: 0 1rem; display: grid; gap: 1.25rem; }
+        header { display: flex; align-items: center; justify-content: space-between; }
+        form { display: grid; gap: .5rem; }
+        input, select, textarea, button { font: inherit; padding: .5rem; }
+        .jobs { list-style: none; padding: 0; display: grid; gap: .5rem; }
+        .row { width: 100%; display: grid; grid-template-columns: 3rem 1fr 6rem 5rem; gap: .5rem; text-align: left; cursor: pointer; }
+        .badge { border-radius: 999px; text-align: center; color: #111; }
+        .queued { background: #e5e7eb; } .running { background: #fde68a; }
+        .done { background: #a7f3d0; } .failed { background: #fecaca; }
+        .dot.on { color: #059669; }
+        .error { color: #dc2626; }
+        pre { overflow-x: auto; }
+      </script></div>
+      <p class="check"><b>Check</b>With all three services running, submit a prime job and a URL job. Badges change from queued to running to done without a page refresh, and the header shows <b>Live</b>. Clicking a row shows its output and the history the trigger wrote.</p>
+    </div>
+  </section>
+
+  <hr>
+
+  <!-- ============ PHASE 8 ============ -->
+  <section class="phase" id="integrate" data-chip="8 Integrate">
+    <div class="phase-head">
+      <h2>Phase 8: Integrate, break things, ship</h2>
+      <div class="meta"><span>30 min</span><span class="tag node">Node</span><span class="tag api">FastAPI</span><span class="tag react">React</span><span class="count"></span></div>
+    </div>
+
+    <div class="step">
+      <h3>Run all three services together</h3>
+      <div class="code" data-label="PowerShell · terminal 1 (api)"><script type="text/x-code">
+        cd api; npm run dev
+      </script></div>
+      <div class="code" data-label="PowerShell · terminal 2 (worker)"><script type="text/x-code">
+        cd worker; .\.venv\Scripts\Activate.ps1; fastapi dev main.py --port 8000
+      </script></div>
+      <div class="code" data-label="PowerShell · terminal 3 (web)"><script type="text/x-code">
+        cd web; npm run dev
+      </script></div>
+      <p class="check"><b>Check</b>Ports 4000 (API), 8000 (FastAPI) and 5173 (React) all respond.</p>
+    </div>
+
+    <div class="step">
+      <h3>Run the failure drills</h3>
+      <ul>
+        <li>Submit a URL job with a page that does not exist, such as <code>https://example.com/nope-404</code>. It ends as <code>failed</code> with the error in its output.</li>
+        <li>Stop FastAPI (<code>Ctrl+C</code>) and submit a URL job. Node marks it <code>failed</code>: “Python worker unreachable”. Node does not crash.</li>
+        <li>Stop Node. The header switches to <b>Offline</b>. Start Node again. It reconnects to <b>Live</b> by itself within a few seconds.</li>
+        <li>Submit five prime jobs quickly. The page stays responsive while they run in parallel threads.</li>
+        <li>Submit <code>n = 1</code>. You see your <code>400</code> message under the form.</li>
+      </ul>
+      <p class="check"><b>Check</b>All five drills behave as described. Fix anything that does not before you continue.</p>
+    </div>
+
+    <div class="step">
+      <h3>Write it down and commit</h3>
+      <p>Create <code>NOTES.md</code> and answer in your own words: event loop vs threads, async vs parallel, when to use processes, what each table is for, and why the webhook needs a token. Then commit:</p>
+      <div class="code" data-label="PowerShell · from pulse"><script type="text/x-code">
+        git add .
+        git commit -m "Pulse: full-stack job runner with FastAPI, Node, React and SQLite"
+      </script></div>
+      <p class="check"><b>Check</b><code>git log</code> shows your commit, and <code>git status</code> shows no <code>node_modules</code>, <code>.venv</code> or database files.</p>
+    </div>
+
+    <div class="step">
+      <h3>Stretch goals (pick any)</h3>
+      <ul>
+        <li>Cancel a running prime job with <code>worker.terminate()</code> and a new <code>cancelled</code> status. That means updating the <code>CHECK</code> constraint too.</li>
+        <li>Allow at most 2 worker threads at once, using a simple queue.</li>
+        <li>Add Zod in Node, so validation and types come from one schema, the way Pydantic works in FastAPI.</li>
+        <li>Add a <code>GET /stats</code> endpoint in FastAPI that reads the SQLite file and returns jobs per status, using <code>GROUP BY</code>.</li>
+        <li>Swap SQLite for PostgreSQL and use <code>async</code> database calls in Node.</li>
+      </ul>
+      <p class="check"><b>Check</b>At least one stretch goal works and is committed.</p>
+    </div>
+  </section>
+
+  <hr>
+
+  <!-- ============ PHASE 9 ============ -->
+  <section class="phase" id="capstone" data-chip="9 Capstone">
+    <div class="phase-head">
+      <h2>Phase 9: Capstone, build your own without this sheet</h2>
+      <div class="meta"><span>your pace</span><span class="tag py">Python</span><span class="tag api">FastAPI</span><span class="tag node">Node</span><span class="tag ts">TypeScript</span><span class="tag react">React</span><span class="tag sql">SQL</span><span class="count"></span></div>
+    </div>
+
+    <p>This phase proves you can build full-stack apps on your own. Choose one idea and build it from an empty folder. Use the docs and your Pulse code as reference, not this sheet.</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Idea</th><th>Tables</th><th>Background work</th><th>Live event</th></tr></thead>
+        <tbody>
+          <tr><td><b>Link Saver</b></td><td>users, links, tags, link_tags (many-to-many)</td><td>FastAPI fetches each page’s title and description with async</td><td>Link card fills in when the preview is ready</td></tr>
+          <tr><td><b>Expense Tracker</b></td><td>users, categories, expenses, monthly_reports</td><td>Monthly report built in a process pool</td><td>“Report ready” notice</td></tr>
+          <tr><td><b>Mini Chat Room</b></td><td>users, rooms, room_members, messages</td><td>Bad-word filter and link previews in FastAPI</td><td>New messages pushed with SSE</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="step">
+      <h3>Design the data first</h3>
+      <p>Draw the ER diagram and write <code>schema.sql</code> with primary keys, foreign keys, at least two <code>CHECK</code> constraints, one index and one trigger.</p>
+      <p class="check"><b>Check</b>A test script proves your constraints refuse bad data and your trigger fires.</p>
+    </div>
+
+    <div class="step">
+      <h3>Build the API with validation and tests</h3>
+      <p>Create CRUD routes (create, list, read one, update, delete). Validate every input. Write at least five FastAPI tests with <code>TestClient</code>.</p>
+      <p class="check"><b>Check</b>Bad input returns <code>400</code> or <code>422</code>, never a <code>500</code>, and all tests pass.</p>
+    </div>
+
+    <div class="step">
+      <h3>Add one background job and one live event</h3>
+      <p>The slow work must not block a request: use <code>BackgroundTasks</code>, a process pool or a worker thread. When it finishes, an event must reach the browser without a refresh.</p>
+      <p class="check"><b>Check</b>The API stays fast while the job runs, and the UI updates by itself.</p>
+    </div>
+
+    <div class="step">
+      <h3>Build the React UI and ship it</h3>
+      <p>Typed API client, a form with error messages, a list with loading and empty states, and live updates. Write a <code>README.md</code> with run steps and push to GitHub.</p>
+      <p class="check"><b>Check</b>A friend can clone your repo, follow the README, and use the app. When that works, you can build full-stack applications.</p>
+    </div>
+  </section>
+
+  <hr>
+
+  <!-- ============ REFERENCE ============ -->
+  <section id="reference">
+    <div class="phase-head"><h2>One-page reference</h2></div>
+    <div style="height:14px"></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Command or code</th><th>What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>python -m venv .venv</code></td><td>Create an isolated Python environment for one project</td></tr>
+          <tr><td><code>fastapi dev main.py --port 8000</code></td><td>Run FastAPI with auto-reload. Docs at <code>/docs</code></td></tr>
+          <tr><td><code>pytest -q</code></td><td>Run the Python tests</td></tr>
+          <tr><td><code>npm run dev</code></td><td>Start the Node API (tsx watch) or the React app (Vite)</td></tr>
+          <tr><td><code>npm run typecheck</code></td><td>Check types without running: <code>tsc --noEmit</code></td></tr>
+          <tr><td><code>python db/init_db.py</code></td><td>Recreate the database from <code>schema.sql</code></td></tr>
+          <tr><td><code>curl.exe -N localhost:4000/events</code></td><td>Watch the live SSE stream in a terminal</td></tr>
+          <tr><td><code>asyncio.gather(...)</code> / <code>Promise.all(...)</code></td><td>Wait for many IO tasks at the same time</td></tr>
+          <tr><td><code>loop.run_in_executor(pool, fn, x)</code></td><td>Run CPU work in another process from async Python</td></tr>
+          <tr><td><code>new Worker(url, { workerData })</code></td><td>Run CPU work on another thread in Node</td></tr>
+          <tr><td><code>bus.emit(...)</code> / <code>bus.on(...)</code></td><td>Announce an event / react to one</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div style="height:18px"></div>
+    <div class="insert">
+      <p class="insert-title">Rules to keep</p>
+      <ul>
+        <li>Never block the event loop: no long loops in Node handlers, no <code>time.sleep</code> in <code>async def</code>.</li>
+        <li>Waiting → async. Calculating → worker threads (Node) or processes (Python).</li>
+        <li>Validate at the edge (Pydantic, <code>parseInput</code>), and let the database enforce the truth (constraints).</li>
+        <li>Emit events; don’t call everything directly. Listeners can be added without touching the emitter.</li>
+        <li>Internal endpoints need a secret. Use real secrets from environment variables in production.</li>
+        <li>Table → Route → Event → Screen. Every feature, every time.</li>
+      </ul>
+    </div>
+  </section>
+
+  <hr>
+
+  <!-- ============ GLOSSARY ============ -->
+  <section id="glossary">
+    <div class="phase-head"><h2>New Words <span class="te">(కొత్త పదాలు)</span></h2></div>
+    <div style="height:14px"></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>English</th><th>తెలుగు</th><th>Meaning</th></tr></thead>
+        <tbody class="te">
+          <tr><td>event loop</td><td>ఈవెంట్ లూప్</td><td>పనులను ఒక్కొక్కటిగా తీసుకుని నడిపే ఒకే థ్రెడ్ చక్రం</td></tr>
+          <tr><td>thread</td><td>థ్రెడ్</td><td>ఒకే ప్రోగ్రామ్ లోపల ఒకేసారి నడిచే పని దారం</td></tr>
+          <tr><td>process</td><td>ప్రాసెస్</td><td>తన సొంత మెమరీతో విడిగా నడిచే ప్రోగ్రామ్</td></tr>
+          <tr><td>async / await</td><td>అసింక్</td><td>వేచి ఉన్న సమయంలో ఇతర పనులు చేయనివ్వడం</td></tr>
+          <tr><td>GIL</td><td>జిల్</td><td>పైథాన్‌లో ఒకసారి ఒకే థ్రెడ్ నడిచేలా చేసే తాళం</td></tr>
+          <tr><td>endpoint</td><td>ఎండ్‌పాయింట్</td><td>API లో ఒక చిరునామా (method + URL)</td></tr>
+          <tr><td>validation</td><td>ధ్రువీకరణ</td><td>వచ్చిన డేటా సరైనదో కాదో పరీక్షించడం</td></tr>
+          <tr><td>schema</td><td>స్కీమా</td><td>డేటాబేస్ పట్టికల నిర్మాణం</td></tr>
+          <tr><td>foreign key</td><td>ఫారిన్ కీ</td><td>ఒక పట్టికను మరో పట్టికతో కలిపే నిలువు వరుస</td></tr>
+          <tr><td>trigger</td><td>ట్రిగ్గర్</td><td>డేటా మారినప్పుడు తనంతట తానే నడిచే కోడ్</td></tr>
+          <tr><td>webhook</td><td>వెబ్‌హుక్</td><td>పని పూర్తయ్యాక ఒక సర్వీస్ మరో సర్వీస్‌ను పిలిచే URL</td></tr>
+          <tr><td>SSE</td><td>సర్వర్-సెంట్ ఈవెంట్స్</td><td>సర్వర్ నుంచి బ్రౌజర్‌కు నేరుగా పంపే సందేశాలు</td></tr>
+          <tr><td>component</td><td>కాంపోనెంట్</td><td>React లో మళ్లీ వాడగల UI భాగం</td></tr>
+          <tr><td>state</td><td>స్టేట్</td><td>మారినప్పుడు UI ని మళ్లీ చూపించే డేటా</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <hr>
+
+  <footer class="foot">
+    <span id="summary">0 of 0 steps done</span>
+    <button type="button" class="btn" id="reset">Reset progress</button>
+  </footer>
+
+</article>
+</div>
+
+<script>
+(function () {
+  var KEY = 'pulse-worksheet-v1';
+  var done = {};
+  try { done = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { done = {}; }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(done)); } catch (e) {} }
+
+  // Code blocks: raw text lives in <script type="text/x-code"> so no HTML escaping is needed
+  document.querySelectorAll('script[type="text/x-code"]').forEach(function (s) {
+    var lines = s.textContent.replace(/^\s*\n/, '').replace(/\s+$/, '').split('\n');
+    var indents = lines.filter(function (l) { return l.trim(); }).map(function (l) { return l.match(/^ */)[0].length; });
+    var cut = indents.length ? Math.min.apply(null, indents) : 0;
+    var text = lines.map(function (l) { return l.slice(cut); }).join('\n');
+    var wrap = s.parentElement;
+
+    var head = document.createElement('div'); head.className = 'code-head';
+    var label = document.createElement('span'); label.textContent = wrap.dataset.label || '';
+    var btn = document.createElement('button'); btn.type = 'button'; btn.className = 'copy'; btn.textContent = 'Copy';
+    head.append(label, btn);
+    var pre = document.createElement('pre'); var code = document.createElement('code'); code.textContent = text; pre.appendChild(code);
+    wrap.replaceChildren(head, pre);
+
+    btn.addEventListener('click', function () {
+      function selectIt() {
+        var r = document.createRange(); r.selectNodeContents(code);
+        var sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
+        btn.textContent = 'Selected: press Ctrl+C';
+      }
+      try {
+        navigator.clipboard.writeText(text).then(function () { btn.textContent = 'Copied'; }, selectIt);
+      } catch (e) { selectIt(); }
+      setTimeout(function () { btn.textContent = 'Copy'; }, 1800);
+    });
+  });
+
+  // Steps: number them, add a Done checkbox, track progress
+  var phases = Array.prototype.slice.call(document.querySelectorAll('section.phase'));
+  var chips = document.getElementById('chips');
+  var all = [];
+  phases.forEach(function (ph, pi) {
+    var steps = Array.prototype.slice.call(ph.querySelectorAll('.step'));
+    steps.forEach(function (st, i) {
+      var id = ph.id + '-' + (i + 1);
+      st.id = id;
+      var h = st.querySelector('h3');
+      var head = document.createElement('div'); head.className = 'step-head';
+      var num = document.createElement('span'); num.className = 'num'; num.textContent = i + 1;
+      var lab = document.createElement('label'); lab.className = 'tick';
+      var cb = document.createElement('input'); cb.type = 'checkbox'; cb.id = 'cb-' + id; cb.checked = !!done[id];
+      lab.append(cb, document.createTextNode('Done'));
+      h.replaceWith(head); head.append(num, h, lab);
+      st.classList.toggle('is-done', cb.checked);
+      cb.addEventListener('change', function () {
+        if (cb.checked) done[id] = 1; else delete done[id];
+        save(); st.classList.toggle('is-done', cb.checked); refresh();
+      });
+      all.push(id);
+    });
+    if (pi > 0) { var sep = document.createElement('span'); sep.className = 'chip-sep'; sep.textContent = '›'; chips.append(sep); }
+    var a = document.createElement('a'); a.href = '#' + ph.id; a.className = 'chip'; a.textContent = ph.dataset.chip;
+    ph._chip = a; ph._steps = steps.map(function (s) { return s.id; });
+    chips.append(a);
+  });
+
+  function refresh() {
+    var total = 0, count = 0;
+    phases.forEach(function (ph) {
+      var n = ph._steps.filter(function (id) { return done[id]; }).length;
+      total += ph._steps.length; count += n;
+      ph._chip.classList.toggle('part', n > 0 && n < ph._steps.length);
+      ph._chip.classList.toggle('full', ph._steps.length > 0 && n === ph._steps.length);
+      var c = ph.querySelector('.count'); if (c) c.textContent = n + ' / ' + ph._steps.length + ' done';
+    });
+    var pct = total ? Math.round(count / total * 100) : 0;
+    document.getElementById('bar').style.width = pct + '%';
+    document.getElementById('pct').textContent = pct + '%';
+    document.getElementById('summary').textContent = count + ' of ' + total + ' steps done';
+  }
+  refresh();
+
+  // Reset with an in-page confirmation
+  var reset = document.getElementById('reset'), armed = null;
+  reset.addEventListener('click', function () {
+    if (armed) {
+      clearTimeout(armed); armed = null;
+      done = {}; save();
+      document.querySelectorAll('.tick input').forEach(function (cb) { cb.checked = false; });
+      document.querySelectorAll('.step').forEach(function (s) { s.classList.remove('is-done'); });
+      reset.textContent = 'Reset progress'; reset.classList.remove('danger');
+      refresh();
+      return;
+    }
+    reset.textContent = 'Click again to clear all ticks'; reset.classList.add('danger');
+    armed = setTimeout(function () { armed = null; reset.textContent = 'Reset progress'; reset.classList.remove('danger'); }, 3000);
+  });
+})();
+</script>
+</body>
+</html>
