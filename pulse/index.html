@@ -8,6 +8,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=Noto+Sans+Telugu:wght@400;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="lab.css">
 <style>
 /* Single beige theme in light and dark mode. Layout: sticky phase pipeline on top, one paper worksheet card on a beige grid, emerald inserts for learn / check / pattern boxes */
 :root {
@@ -191,8 +193,19 @@ td code { white-space: nowrap; }
     <nav class="chips" id="chips" aria-label="Phases"></nav>
     <div class="overall"><span class="bar"><i id="bar"></i></span><span id="pct">0%</span></div>
   </div>
+  <div class="player" aria-label="Step player">
+    <div class="player-inner">
+      <button type="button" class="pl-btn" id="plPrev" aria-label="Previous step"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2.5h2v11H3zM13 2.5v11L6 8z"/></svg><span>Prev</span></button>
+      <button type="button" class="pl-btn pl-play" id="plPlay" aria-label="Play"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z"/></svg><span>Play</span></button>
+      <button type="button" class="pl-btn" id="plNext" aria-label="Next step"><span>Next</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11 2.5h2v11h-2zM3 2.5v11L10 8z"/></svg></button>
+      <div class="pl-info"><span class="pl-pos" id="plPos">Step 1</span><span class="pl-title" id="plTitle">Install the tools</span></div>
+      <span class="pl-time" id="plTime" title="Suggested time left for this step">00:00</span>
+      <button type="button" class="pl-ws" id="wsToggle" aria-pressed="false">Workspace</button>
+    </div>
+  </div>
 </header>
 
+<div class="layout">
 <div class="wrap">
 <article class="sheet">
 
@@ -246,6 +259,8 @@ td code { white-space: nowrap; }
     <p class="insert-title">How to use this sheet</p>
     <ul>
       <li>Do the steps in order. Each step ends with a <b>Check</b>. Tick <b>Done</b> only when your result matches it.</li>
+      <li><b>Step player:</b> press <b>Play</b> in the bar at the top to start a timer for the current step, <b>Pause</b> to stop it, and <b>Prev</b> / <b>Next</b> to move. While it plays, ticking Done moves you to the next step. Click any step number to jump to it.</li>
+      <li><b>Workspace:</b> the panel on the right runs JavaScript, TypeScript, Python, SQL and React in the page. Press <b>Try it</b> on a code block to load and run it there, then change it and run it again. Node servers, FastAPI and terminal commands still run on your PC.</li>
       <li>Your ticks are saved in this browser, so you can close the page and come back.</li>
       <li>Commands are for PowerShell on Windows. On macOS or Linux, use the same commands with <code>/</code> paths, and activate the Python venv with <code>source .venv/bin/activate</code>.</li>
       <li>Unless a step says <code>cd</code>, run commands from your <code>pulse</code> folder.</li>
@@ -255,7 +270,7 @@ td code { white-space: nowrap; }
   <hr>
 
   <!-- ============ PHASE 0 ============ -->
-  <section class="phase" id="setup" data-chip="0 Setup">
+  <section class="phase" id="setup" data-min="30" data-chip="0 Setup">
     <div class="phase-head">
       <h2>Phase 0: Set up your workshop</h2>
       <div class="meta"><span>30 min</span><span class="tag node">Node</span><span class="tag py">Python</span><span class="count"></span></div>
@@ -304,7 +319,7 @@ td code { white-space: nowrap; }
   <hr>
 
   <!-- ============ PHASE 1 ============ -->
-  <section class="phase" id="concepts" data-chip="1 Concepts">
+  <section class="phase" id="concepts" data-min="60" data-chip="1 Concepts">
     <div class="phase-head">
       <h2>Phase 1: Concept lab (sync, async, threads)</h2>
       <div class="meta"><span>60 min</span><span class="tag node">Node</span><span class="tag py">Python</span><span class="count"></span></div>
@@ -461,7 +476,7 @@ td code { white-space: nowrap; }
   <hr>
 
   <!-- ============ PHASE 2 ============ -->
-  <section class="phase" id="typescript" data-chip="2 TypeScript">
+  <section class="phase" id="typescript" data-min="30" data-chip="2 TypeScript">
     <div class="phase-head">
       <h2>Phase 2: TypeScript essentials</h2>
       <div class="meta"><span>30 min</span><span class="tag ts">TypeScript</span><span class="count"></span></div>
@@ -533,7 +548,7 @@ td code { white-space: nowrap; }
   <hr>
 
   <!-- ============ PHASE 3 ============ -->
-  <section class="phase" id="database" data-chip="3 Database">
+  <section class="phase" id="database" data-min="45" data-chip="3 Database">
     <div class="phase-head">
       <h2>Phase 3: Design the database</h2>
       <div class="meta"><span>45 min</span><span class="tag sql">SQL</span><span class="tag py">Python</span><span class="count"></span></div>
@@ -684,7 +699,7 @@ td code { white-space: nowrap; }
   <hr>
 
   <!-- ============ PHASE 4 ============ -->
-  <section class="phase" id="fastapi" data-chip="4 FastAPI">
+  <section class="phase" id="fastapi" data-min="90" data-chip="4 FastAPI">
     <div class="phase-head">
       <h2>Phase 4: The FastAPI worker service</h2>
       <div class="meta"><span>90 min</span><span class="tag api">FastAPI</span><span class="tag py">Python</span><span class="count"></span></div>
@@ -953,7 +968,7 @@ td code { white-space: nowrap; }
   <hr>
 
   <!-- ============ PHASE 5 ============ -->
-  <section class="phase" id="node" data-chip="5 Node API">
+  <section class="phase" id="node" data-min="60" data-chip="5 Node API">
     <div class="phase-head">
       <h2>Phase 5: The Node API in TypeScript</h2>
       <div class="meta"><span>60 min</span><span class="tag node">Node</span><span class="tag ts">TypeScript</span><span class="tag sql">SQL</span><span class="count"></span></div>
@@ -1185,7 +1200,7 @@ td code { white-space: nowrap; }
   <hr>
 
   <!-- ============ PHASE 6 ============ -->
-  <section class="phase" id="events" data-chip="6 Events">
+  <section class="phase" id="events" data-min="60" data-chip="6 Events">
     <div class="phase-head">
       <h2>Phase 6: Events, live push and worker threads</h2>
       <div class="meta"><span>60 min</span><span class="tag node">Node</span><span class="tag ts">TypeScript</span><span class="tag api">FastAPI</span><span class="count"></span></div>
@@ -1416,7 +1431,7 @@ td code { white-space: nowrap; }
   <hr>
 
   <!-- ============ PHASE 7 ============ -->
-  <section class="phase" id="react" data-chip="7 React">
+  <section class="phase" id="react" data-min="75" data-chip="7 React">
     <div class="phase-head">
       <h2>Phase 7: The React frontend</h2>
       <div class="meta"><span>75 min</span><span class="tag react">React</span><span class="tag ts">TypeScript</span><span class="count"></span></div>
@@ -1650,7 +1665,7 @@ td code { white-space: nowrap; }
   <hr>
 
   <!-- ============ PHASE 8 ============ -->
-  <section class="phase" id="integrate" data-chip="8 Integrate">
+  <section class="phase" id="integrate" data-min="30" data-chip="8 Integrate">
     <div class="phase-head">
       <h2>Phase 8: Integrate, break things, ship</h2>
       <div class="meta"><span>30 min</span><span class="tag node">Node</span><span class="tag api">FastAPI</span><span class="tag react">React</span><span class="count"></span></div>
@@ -1708,7 +1723,7 @@ td code { white-space: nowrap; }
   <hr>
 
   <!-- ============ PHASE 9 ============ -->
-  <section class="phase" id="capstone" data-chip="9 Capstone">
+  <section class="phase" id="capstone" data-min="240" data-chip="9 Capstone">
     <div class="phase-head">
       <h2>Phase 9: Capstone, build your own without this sheet</h2>
       <div class="meta"><span>your pace</span><span class="tag py">Python</span><span class="tag api">FastAPI</span><span class="tag node">Node</span><span class="tag ts">TypeScript</span><span class="tag react">React</span><span class="tag sql">SQL</span><span class="count"></span></div>
@@ -1830,6 +1845,32 @@ td code { white-space: nowrap; }
 </article>
 </div>
 
+<aside class="ws" id="ws" aria-label="Workspace">
+  <div class="ws-resize" id="wsResize" title="Drag to resize"></div>
+  <div class="ws-top">
+    <div class="ws-tabs" role="tablist" id="wsTabs"></div>
+    <button type="button" class="ws-close" id="wsClose" aria-label="Close workspace">×</button>
+  </div>
+  <div class="ws-bar">
+    <select id="wsExamples" aria-label="Load an example"></select>
+    <span class="ws-spacer"></span>
+    <button type="button" class="ws-btn" id="wsCheck">Check types</button>
+    <button type="button" class="ws-btn" id="wsReset">Reset DB</button>
+    <button type="button" class="ws-btn" id="wsClear">Clear</button>
+    <button type="button" class="ws-btn" id="wsStop">Stop</button>
+    <button type="button" class="ws-btn ws-run" id="wsRun">Run <kbd>Ctrl+Enter</kbd></button>
+  </div>
+  <div class="ws-editor" id="wsEditor"></div>
+  <div class="ws-out">
+    <div class="ws-out-head"><span>Output</span><span class="ws-status" id="wsStatus">Ready</span></div>
+    <div class="ws-out-body">
+      <iframe id="wsFrame" title="React preview" sandbox="allow-scripts" hidden></iframe>
+      <div class="ws-log" id="wsOut" aria-live="polite"></div>
+    </div>
+  </div>
+</aside>
+</div>
+
 <script>
 (function () {
   var KEY = 'pulse-worksheet-v1';
@@ -1927,5 +1968,15 @@ td code { white-space: nowrap; }
   });
 })();
 </script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/sql/sql.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/jsx/jsx.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/markdown/markdown.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+<script src="lab.js"></script>
 </body>
 </html>
