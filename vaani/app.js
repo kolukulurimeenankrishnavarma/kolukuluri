@@ -17,7 +17,6 @@ const SUGGESTIONS = {
 const state = {
   keys: { deepseek: '', bodhan: '' },
   server: {},
-  history: [],
   busy: false,
   recorder: null,
 };
@@ -140,7 +139,7 @@ async function converse(text, { fromMic = false } = {}) {
   let reply;
   try {
     reply = await post('chat', {
-      key: state.keys.deepseek, text, spoken, language: lang, history: state.history.slice(-12),
+      key: state.keys.deepseek, text, spoken, language: lang,
     });
   } catch (error) {
     userBubble.classList.add('failed');
@@ -150,7 +149,6 @@ async function converse(text, { fromMic = false } = {}) {
   } finally {
     typing.remove();
   }
-  state.history.push({ role: 'user', content: text }, { role: 'assistant', content: reply.text });
   setStatus('');
   const bubble = addMessage('assistant', reply.text);
   if (spoken) await attachAudio(bubble, reply.text, lang);
