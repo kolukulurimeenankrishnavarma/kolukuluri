@@ -75,7 +75,7 @@
   .nav-links { display: flex; gap: 28px; align-items: center; }
   .nav-links a { text-decoration: none; font-weight: 500; white-space: nowrap; }
   .logo { white-space: nowrap; }
-  @media (max-width: 900px) { .nav-links a:not(.btn) { display: none; } }
+  @media (max-width: 1100px) { .nav-links a:not(.btn) { display: none; } }
   .nav-links a:not(.btn):hover { color: var(--pink); }
   .nav-links .btn { padding: 10px 18px; font-size: 15px; box-shadow: 3px 3px 0 var(--ink); }
 
@@ -196,6 +196,40 @@
   .day.off { background: #eee6da; color: #9b93b0; border-style: dashed; }
   .time { font-family: "Bricolage Grotesque", sans-serif; font-weight: 800; font-size: 30px; }
   .time small { display: block; font-family: "Inter", sans-serif; font-weight: 500; font-size: 15px; color: var(--ink-soft); }
+
+  /* ---------- 1-on-1 doubt help ---------- */
+  .doubts { background: var(--pink); color: var(--white); border-block: 2.5px solid var(--ink); }
+  .doubts .wrap { display: grid; grid-template-columns: 1.1fr .9fr; gap: 56px; align-items: center; }
+  .doubts .eyebrow { color: var(--yellow); }
+  .doubts .sec-sub { color: #fff0f6; margin-bottom: 32px; }
+  .doubt-points { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .doubt-points li {
+    display: flex; gap: 12px; align-items: flex-start;
+    background: var(--white); color: var(--ink); border: 2.5px solid var(--ink);
+    border-radius: 18px; padding: 16px; box-shadow: 4px 4px 0 var(--ink); font-size: 15px;
+  }
+  .doubt-points li span { font-size: 24px; line-height: 1.2; }
+  .doubt-points b { display: block; font-size: 16px; margin-bottom: 2px; }
+  .chat {
+    background: #efe7dd; border: 2.5px solid var(--ink); border-radius: 28px;
+    box-shadow: 10px 10px 0 var(--ink); overflow: hidden; color: var(--ink);
+    max-width: 420px; width: 100%; justify-self: center; transform: rotate(1.5deg);
+  }
+  .chat-top { display: flex; align-items: center; gap: 12px; background: #075e54; color: var(--white); padding: 14px 18px; }
+  .chat-top b { display: block; font-size: 16px; line-height: 1.2; }
+  .chat-top small { font-size: 13px; opacity: .8; }
+  .chat-av {
+    width: 40px; height: 40px; border-radius: 50%; flex: none;
+    background: linear-gradient(135deg, var(--orange), var(--pink) 50%, var(--purple));
+    display: grid; place-items: center; font-family: "JetBrains Mono", monospace; font-size: 14px;
+  }
+  .chat-body { padding: 20px 16px; display: grid; gap: 10px; }
+  .msg { max-width: 82%; padding: 9px 12px 6px; border-radius: 14px; font-size: 15px; line-height: 1.45; box-shadow: 0 1px 1px rgba(0,0,0,.12); }
+  .msg i { display: block; text-align: right; font-style: normal; font-size: 11px; color: #667781; margin-top: 2px; }
+  .msg.me { justify-self: end; background: #d9fdd3; border-top-right-radius: 4px; }
+  .msg.them { justify-self: start; background: var(--white); border-top-left-radius: 4px; }
+  .msg.call { justify-self: center; background: #fff5c4; font-size: 13px; font-weight: 600; padding: 6px 12px; border-radius: 10px; }
+  .chat-cap { text-align: center; font-size: 12px; color: #667781; padding: 0 0 12px; }
 
   /* ---------- Journey ---------- */
   .journey { background: var(--yellow); border-block: 2.5px solid var(--ink); }
@@ -352,7 +386,8 @@
 
   /* ---------- Responsive ---------- */
   @media (max-width: 960px) {
-    .hero .wrap, .ai .wrap, .price-wrap, .proj-grid { grid-template-columns: 1fr; }
+    .hero .wrap, .ai .wrap, .price-wrap, .proj-grid, .doubts .wrap { grid-template-columns: 1fr; }
+    .chat { transform: none; }
     .cards { grid-template-columns: 1fr 1fr; }
     .how-grid, .steps { grid-template-columns: 1fr 1fr; }
     .code-card { transform: none; max-width: 520px; }
@@ -376,6 +411,7 @@
     .term-log { height: 360px; font-size: 12.5px; padding: 14px 12px 6px; white-space: pre; overflow-x: auto; }
     .term-input, .term-hint { padding-inline: 12px; }
     .inside li { flex-direction: column; align-items: flex-start; gap: 4px; }
+    .doubt-points { grid-template-columns: 1fr; }
   }
 </style>
 </head>
@@ -389,6 +425,7 @@
     <div class="nav-links">
       <a href="#how">How it works</a>
       <a href="#journey">What you'll learn</a>
+      <a href="#doubts">Doubt help</a>
       <a href="#project">Final build</a>
       <a href="#pricing">Fees</a>
       <a href="#faq">FAQ</a>
@@ -414,6 +451,7 @@
         <span class="fact">🎥 Live on Zoom</span>
         <span class="fact">🕕 6–8 PM, Mon–Sat</span>
         <span class="fact">👥 10 students max</span>
+        <span class="fact">💬 1-on-1 doubt help, anytime</span>
         <span class="fact">💸 ₹1,000 / month</span>
       </div>
     </div>
@@ -438,8 +476,8 @@
 
 <div class="marquee" aria-hidden="true">
   <div class="marquee-track">
-    <span>No experience needed</span><span>Live classes</span><span>Small batch of 10</span><span>Ask doubts anytime in class</span><span>Build a real project</span><span>Learn to use AI the right way</span>
-    <span>No experience needed</span><span>Live classes</span><span>Small batch of 10</span><span>Ask doubts anytime in class</span><span>Build a real project</span><span>Learn to use AI the right way</span>
+    <span>No experience needed</span><span>Live classes</span><span>Small batch of 10</span><span>1-on-1 doubt help, any time of day</span><span>Build a real project</span><span>Learn to use AI the right way</span>
+    <span>No experience needed</span><span>Live classes</span><span>Small batch of 10</span><span>1-on-1 doubt help, any time of day</span><span>Build a real project</span><span>Learn to use AI the right way</span>
   </div>
 </div>
 
@@ -501,6 +539,37 @@
         <span class="day">Mon</span><span class="day">Tue</span><span class="day">Wed</span><span class="day">Thu</span><span class="day">Fri</span><span class="day">Sat</span><span class="day off">Sun</span>
       </div>
       <div class="time">6:00 – 8:00 PM <small>Indian Standard Time · Sunday off</small></div>
+    </div>
+  </div>
+</section>
+
+<!-- 1-on-1 doubt help -->
+<section class="doubts" id="doubts">
+  <div class="wrap">
+    <div>
+      <p class="eyebrow">Stuck on something?</p>
+      <h2 class="sec-title reveal">Got a doubt? Just send a WhatsApp message. Any time of day.</h2>
+      <p class="sec-sub reveal">You never have to wait for the next class. Send one message and we'll sit together one on one, just you and your tutor, until the concept is completely clear.</p>
+      <ul class="doubt-points">
+        <li class="reveal"><span>💬</span><div><b>One message is enough</b>No forms, no booking. Just text on WhatsApp.</div></li>
+        <li class="reveal"><span>🕐</span><div><b>Any time of the day</b>Morning, afternoon or late at night.</div></li>
+        <li class="reveal"><span>🧑‍🏫</span><div><b>One on one, just you</b>A personal session, not a group call.</div></li>
+        <li class="reveal"><span>✅</span><div><b>Until it really clicks</b>We keep going until you fully understand it.</div></li>
+      </ul>
+    </div>
+
+    <div class="chat reveal" aria-label="Example WhatsApp chat about a doubt">
+      <div class="chat-top">
+        <span class="chat-av">{ }</span>
+        <div><b>Code From Zero</b><small>online</small></div>
+      </div>
+      <div class="chat-body">
+        <div class="msg me">Hi! Stuck on loops 😅 I know it's 11 PM, sorry<i>11:02 PM ✓✓</i></div>
+        <div class="msg them">No need to say sorry! Join a quick call and we'll go through it together 👍<i>11:03 PM</i></div>
+        <div class="msg call">📞 One-on-one call · 25 min</div>
+        <div class="msg me">It finally makes sense 🙌 thank you!<i>11:31 PM ✓✓</i></div>
+      </div>
+      <p class="chat-cap">Example chat</p>
     </div>
   </div>
 </section>
@@ -638,7 +707,7 @@
         <ul class="incl">
           <li>2-hour live class, Monday to Saturday</li>
           <li>Batch of only 10 students</li>
-          <li>Doubts answered live during class</li>
+          <li>1-on-1 doubt sessions on WhatsApp, any time of day</li>
           <li>Guided help building your own project</li>
           <li>Learn to use AI tools properly</li>
         </ul>
@@ -668,6 +737,7 @@
       <details class="reveal"><summary>What do I need to join?</summary><p>A laptop or desktop computer (Windows, Mac, or Linux), a stable internet connection, and Zoom. We'll help you set up everything else in the first class.</p></details>
       <details class="reveal"><summary>Can I learn on my phone?</summary><p>You can watch on a phone, but you'll need a laptop or desktop to write and run code yourself, which is the most important part.</p></details>
       <details class="reveal"><summary>Are classes recorded?</summary><p>No. Classes are live only. Being there in person, asking questions, and coding along together is how you'll actually learn.</p></details>
+      <details class="reveal"><summary>What if I don't understand something after class?</summary><p>Just send a WhatsApp message, any time of the day. We'll sit together one on one, just you and your tutor, and keep going until the concept is completely clear.</p></details>
       <details class="reveal"><summary>How long is the course?</summary><p>There's no fixed end date. We keep teaching until you can build a good project on your own. For most students that's around 2 to 3 months.</p></details>
       <details class="reveal"><summary>How do I pay?</summary><p>The fee is ₹1,000 a month. Message on WhatsApp and you'll get the payment details and your batch start date.</p></details>
       <details class="reveal"><summary>What language are classes taught in?</summary><p>Message on WhatsApp to check the language for the next batch.</p></details>
