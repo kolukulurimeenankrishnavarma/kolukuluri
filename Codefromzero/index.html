@@ -412,6 +412,9 @@
   }
   .wa-float:hover { transform: scale(1.07); }
   .wa-float svg { width: 32px; height: 32px; }
+  .wa-float { transition: transform .15s, opacity .25s; }
+  /* hidden while the final WhatsApp section or the footer is on screen */
+  .wa-float.wa-hide { opacity: 0; transform: translateY(16px); pointer-events: none; }
 
   /* reveal on scroll */
   .reveal { opacity: 0; transform: translateY(24px); transition: opacity .6s ease, transform .6s ease; }
@@ -447,6 +450,12 @@
     .seats { gap: 10px; }
     .term-log { height: 360px; font-size: 12.5px; padding: 14px 12px 6px; white-space: pre; overflow-x: auto; }
     .term-input, .term-hint { padding-inline: 12px; }
+    /* thumb-sized controls (44px minimum tap target) */
+    .term-reset { min-height: 44px; padding: 8px 14px; font-size: 14px; }
+    .term-input { min-height: 56px; padding-block: 6px; }
+    .term-input input { min-height: 44px; }
+    .wa-float { right: 14px; bottom: 14px; width: 54px; height: 54px; }
+    .wa-float svg { width: 28px; height: 28px; }
     .inside li { flex-direction: column; align-items: flex-start; gap: 4px; }
     .doubt-points { grid-template-columns: 1fr; }
     .demo { padding-top: 56px; }
@@ -913,10 +922,12 @@
       });
       if (!monthTotal) { print("  Nothing spent this month yet."); return; }
       const biggest = Math.max(...per);
+      // shorter bars on phones so the longest line fits inside the terminal
+      const barWidth = window.matchMedia("(max-width: 640px)").matches ? 12 : BAR_WIDTH;
       let out = `  This month (${month})\n`;
       per.forEach((amt, c) => {
         if (!amt) return;
-        const bar = Math.max(1, Math.floor(amt * BAR_WIDTH / biggest));
+        const bar = Math.max(1, Math.floor(amt * barWidth / biggest));
         out += `  ${L(CATS[c], 10)} ${R(amt, 7)}  ${"#".repeat(bar)}\n`;
       });
       out += `  ---------------------------\n  ${L("Month", 10)} ${R(monthTotal, 7)}\n  ${L("Today", 10)} ${R(todayTotal, 7)}`;
@@ -989,6 +1000,15 @@
     entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
   }, { threshold: 0.12 });
   document.querySelectorAll(".reveal").forEach(el => io.observe(el));
+
+  // Hide the floating WhatsApp button while the final WhatsApp section or the footer is on screen
+  const waFloat = document.querySelector(".wa-float");
+  const endZones = new Set();
+  const endIo = new IntersectionObserver(entries => {
+    entries.forEach(e => e.isIntersecting ? endZones.add(e.target) : endZones.delete(e.target));
+    waFloat.classList.toggle("wa-hide", endZones.size > 0);
+  });
+  document.querySelectorAll(".final, footer").forEach(el => endIo.observe(el));
 </script>
 </body>
 </html>
