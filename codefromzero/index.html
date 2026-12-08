@@ -945,14 +945,19 @@
     if (!box || !open) return;
     const out = ["d", "h", "m", "s"].map(k => document.getElementById("cd-" + k));
     const pad = n => String(n).padStart(2, "0");
+    let shown = -1, timer;
     function tick() {
       const left = Math.max(0, Math.floor((REGISTRATION_CLOSES - Date.now()) / 1000));
-      if (left === 0) { box.hidden = true; location.reload(); return; }
+      if (left === shown) return;
+      shown = left;
+      if (left === 0) { clearInterval(timer); box.hidden = true; location.reload(); return; }
       [Math.floor(left / 86400), Math.floor(left / 3600) % 24, Math.floor(left / 60) % 60, left % 60]
         .forEach((v, i) => { out[i].textContent = pad(v); });
-      setTimeout(tick, 1000 - (Date.now() % 1000));
     }
+    // Check 5 times a second; the display only changes when the second does, so it never skips or stalls.
     tick();
+    timer = setInterval(tick, 200);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) tick(); });
   })();
 
   // Pre-filled WhatsApp messages. A link like ?from=insta adds [insta] so you can see where people came from.
