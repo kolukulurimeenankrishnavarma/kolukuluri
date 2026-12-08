@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Free demo class · Code From Zero</title>
+<meta name="description" content="Slides for the Code From Zero free demo class.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1a1033">
+<link rel="icon" href="/codefromzero/assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<script>
+  /* ===== EDIT THIS: paste the meeting link for the demo class between the quotes ===== */
+  const MEET_LINK = "";
+  /* You can also open this page as .../demo/?meet=https://meet.google.com/abc-defg-hij without editing.
+     Only Google Meet, Zoom and Jitsi links are accepted. */
+</script>
+<style>
+  :root { --ink: #1a1033; --ink-soft: #4a4166; --cream: #fff7ec; --white: #fff; --orange: #ff6b2c; --pink: #ff3d8b;
+          --purple: #7b3dff; --yellow: #ffd23f; --teal: #12c2a4; --wa: #25d366; --shadow: 6px 6px 0 var(--ink); }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body { font-family: Inter, system-ui, sans-serif; background: var(--ink); color: var(--ink); overflow: hidden; -webkit-tap-highlight-color: transparent; }
+  .deck { position: fixed; inset: 0; }
+  .slide { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; padding: 64px clamp(22px, 7vw, 110px) 84px;
+           background: var(--cream); opacity: 0; visibility: hidden; transform: translateX(40px); transition: opacity .35s, transform .35s, visibility .35s; overflow-y: auto; }
+  .slide.on { opacity: 1; visibility: visible; transform: none; }
+  .slide.back { transform: translateX(-40px); }
+  .slide.dark { background: var(--ink); color: var(--cream); }
+  .slide.grad { background: linear-gradient(135deg, var(--orange), var(--pink) 55%, var(--purple)); color: var(--white); }
+  .inner { width: 100%; max-width: 1100px; margin: 0 auto; }
+  .eyebrow { font-weight: 700; font-size: clamp(12px, 1.3vw, 15px); letter-spacing: 2px; text-transform: uppercase; color: var(--pink); margin-bottom: 14px; }
+  .dark .eyebrow { color: var(--yellow); } .grad .eyebrow { color: var(--yellow); }
+  h1, h2 { font-family: "Bricolage Grotesque", sans-serif; font-weight: 800; letter-spacing: -1px; line-height: 1.05; }
+  h1 { font-size: clamp(40px, 7.5vw, 96px); }
+  h2 { font-size: clamp(32px, 5.2vw, 68px); margin-bottom: 22px; }
+  .lead { font-size: clamp(18px, 2.2vw, 28px); line-height: 1.45; max-width: 900px; color: var(--ink-soft); }
+  .dark .lead, .grad .lead { color: inherit; opacity: .92; }
+  .hl { background: var(--yellow); color: var(--ink); padding: 0 .2em; border-radius: 8px; border: 3px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); display: inline-block; line-height: 1.15; }
+  .grid { display: grid; gap: clamp(12px, 1.8vw, 22px); margin-top: 26px; }
+  .g2 { grid-template-columns: repeat(2, 1fr); } .g3 { grid-template-columns: repeat(3, 1fr); } .g4 { grid-template-columns: repeat(4, 1fr); }
+  .card { background: var(--white); border: 3px solid var(--ink); border-radius: 20px; padding: clamp(14px, 1.8vw, 24px); box-shadow: var(--shadow); color: var(--ink); }
+  .card .ico { font-size: clamp(30px, 3.4vw, 44px); line-height: 1; margin-bottom: 10px; display: block; }
+  .card b { display: block; font-family: "Bricolage Grotesque", sans-serif; font-size: clamp(19px, 2vw, 26px); margin-bottom: 4px; }
+  .card p, .card li { font-size: clamp(14px, 1.45vw, 18px); color: var(--ink-soft); line-height: 1.45; }
+  .card ul { padding-left: 1.1em; display: grid; gap: 4px; }
+  .agenda { list-style: none; counter-reset: a; display: grid; gap: 10px; margin-top: 18px; }
+  .agenda li { counter-increment: a; display: flex; align-items: center; gap: 16px; font-size: clamp(18px, 2.2vw, 28px); font-weight: 700; }
+  .agenda li::before { content: counter(a); flex: none; width: 1.7em; height: 1.7em; display: grid; place-items: center; border-radius: 12px;
+                       background: var(--yellow); color: var(--ink); border: 3px solid #000; font-family: "Bricolage Grotesque", sans-serif; }
+  .flow { display: flex; align-items: stretch; gap: 10px; margin-top: 26px; }
+  .flow .card { flex: 1 1 0; min-width: 0; text-align: center; }
+  .arrow { align-self: center; font-size: 34px; font-weight: 800; color: var(--pink); }
+  .road { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 26px; position: relative; }
+  .road .card { position: relative; }
+  .road .card small { display: block; font-weight: 700; font-size: 13px; letter-spacing: 1px; text-transform: uppercase; color: var(--pink); margin-bottom: 6px; }
+  .road .card.now { background: var(--yellow); }
+  .tag { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-size: clamp(13px, 1.4vw, 16px); background: var(--yellow); color: var(--ink);
+         border: 2.5px solid var(--ink); border-radius: 999px; padding: 6px 14px; margin-bottom: 22px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; font: 700 clamp(16px, 1.7vw, 20px) Inter, sans-serif; min-height: 56px;
+         padding: 0 26px; border-radius: 16px; border: 3px solid #000; box-shadow: 5px 5px 0 #000; text-decoration: none; color: var(--ink); background: var(--wa); cursor: pointer; }
+  .btn.alt { background: var(--cream); }
+  .btn[aria-disabled="true"] { background: #d9d2f2; color: var(--ink-soft); box-shadow: none; cursor: default; }
+  .btn:not([aria-disabled="true"]):active { transform: translate(2px, 2px); box-shadow: 3px 3px 0 #000; }
+  .row { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 30px; align-items: center; }
+  .meet-note { font-size: 14px; opacity: .8; }
+  .code { background: #0b0618; color: #e8e2ff; border: 3px solid #000; border-radius: 18px; padding: clamp(14px, 2vw, 24px); font: 500 clamp(13px, 1.5vw, 19px)/1.6 "JetBrains Mono", monospace;
+          box-shadow: 6px 6px 0 var(--teal); white-space: pre; overflow-x: auto; }
+  .code .k { color: #ff8fc0; } .code .s { color: var(--yellow); } .code .c { color: #8e85b8; } .code .f { color: #7ee8d4; }
+  .poll { display: grid; gap: 12px; margin-top: 22px; }
+  .poll label { display: flex; align-items: center; gap: 14px; font-size: clamp(17px, 2vw, 24px); font-weight: 600; background: var(--white); border: 3px solid var(--ink);
+                border-radius: 16px; padding: 14px 18px; cursor: pointer; box-shadow: 4px 4px 0 var(--ink); }
+  .poll input { width: 26px; height: 26px; accent-color: var(--teal); flex: none; }
+  .big-q { font-family: "Bricolage Grotesque", sans-serif; font-weight: 800; font-size: clamp(34px, 6vw, 80px); line-height: 1.08; }
+  .cup { font-size: clamp(70px, 11vw, 140px); line-height: 1; margin-bottom: 14px; }
+  .facts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+  .facts span { background: var(--white); color: var(--ink); border: 2.5px solid var(--ink); border-radius: 999px; padding: 8px 16px; font-weight: 700; font-size: clamp(14px, 1.5vw, 18px); }
+  /* controls */
+  .bar { position: fixed; left: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+         padding: 10px clamp(12px, 3vw, 28px) calc(10px + env(safe-area-inset-bottom)); z-index: 5; pointer-events: none; }
+  .bar > * { pointer-events: auto; }
+  .brand { display: flex; align-items: center; gap: 8px; font-family: "Bricolage Grotesque", sans-serif; font-weight: 800; font-size: 16px; color: var(--ink);
+           background: rgba(255,247,236,.92); border: 2px solid var(--ink); border-radius: 999px; padding: 6px 12px 6px 8px; text-decoration: none; }
+  .brand img { width: 24px; height: 24px; }
+  .nav { display: flex; align-items: center; gap: 8px; }
+  .nav button { width: 48px; height: 48px; border-radius: 14px; border: 2.5px solid #000; background: var(--cream); font-size: 20px; font-weight: 800; cursor: pointer; box-shadow: 3px 3px 0 #000; color: var(--ink); }
+  .nav button:disabled { opacity: .4; cursor: default; }
+  .count { font: 700 14px "JetBrains Mono", monospace; background: var(--cream); color: var(--ink); border: 2px solid #000; border-radius: 10px; padding: 6px 10px; min-width: 64px; text-align: center; }
+  .progress { position: fixed; top: 0; left: 0; height: 6px; background: var(--yellow); z-index: 6; transition: width .35s; border-right: 2px solid #000; }
+  .meet-chip { position: fixed; top: 14px; right: clamp(12px, 3vw, 28px); z-index: 6; font-size: 14px; min-height: 44px; padding: 0 14px; box-shadow: 3px 3px 0 #000; }
+  .meet-chip[hidden] { display: none; }
+  .hint { position: fixed; top: 16px; left: clamp(12px, 3vw, 28px); z-index: 6; font-size: 12px; color: var(--ink-soft); background: rgba(255,247,236,.9); border-radius: 8px; padding: 4px 8px; }
+  @media (max-width: 760px) {
+    .g3, .g4, .road { grid-template-columns: 1fr 1fr; }
+    .slide { justify-content: flex-start; padding-top: 70px; }
+    .arrow { transform: rotate(90deg); width: 100%; text-align: center; }
+    .flow { flex-direction: column; } .flow .card { flex: none; }
+    .hint { display: none; }
+    .brand span { display: none; }
+  }
+  @media (max-width: 460px) { .g2, .g3, .g4, .road { grid-template-columns: 1fr; } }
+  @media (prefers-reduced-motion: reduce) { .slide, .progress { transition: none; } }
+  @media print { body { overflow: visible; } .deck { position: static; } .slide { position: relative; opacity: 1; visibility: visible; transform: none; min-height: 100vh; page-break-after: always; } .bar, .progress, .hint, .meet-chip { display: none; } }
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<div class="hint">← → or Space to move · F for fullscreen</div>
+<a class="btn meet-chip" id="meetChip" hidden target="_blank" rel="noopener">🎥 Join the class</a>
+
+<main class="deck" id="deck">
+
+  <!-- 1. Title -->
+  <section class="slide grad" aria-label="Welcome">
+    <div class="inner">
+      <span class="tag">🎓 Free demo class</span>
+      <h1>Code From Zero</h1>
+      <p class="lead" style="margin-top:18px">Never coded before? Perfect. In the next hour you'll see what coding really is, and what you could build in 8 weeks.</p>
+      <div class="row">
+        <a class="btn meet-link" target="_blank" rel="noopener">🎥 Join the class</a>
+        <span class="meet-note meet-status"></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Agenda -->
+  <section class="slide" aria-label="Today's plan">
+    <div class="inner">
+      <p class="eyebrow">Today's plan</p>
+      <h2>One hour. Seven stops.</h2>
+      <ol class="agenda">
+        <li>Why computer science?</li>
+        <li>Why programming? ☕ The tea challenge</li>
+        <li>Computer basics: a quick check</li>
+        <li>Why C programming?</li>
+        <li>What comes after C: the roadmap</li>
+        <li>What you'll learn: the syllabus</li>
+        <li>Let's build: Pocket Expense Tracker</li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- 3. Why CS -->
+  <section class="slide" aria-label="Why computer science">
+    <div class="inner">
+      <p class="eyebrow">1 · Why computer science?</p>
+      <h2>Everything you used today was <span class="hl">built with code</span>.</h2>
+      <div class="grid g4">
+        <div class="card"><span class="ico">💸</span><b>UPI</b><p>Sending ₹50 to a friend in one tap</p></div>
+        <div class="card"><span class="ico">📸</span><b>Instagram</b><p>The reels that know exactly what you like</p></div>
+        <div class="card"><span class="ico">🚆</span><b>Train tickets</b><p>Booking a seat out of crores of searches</p></div>
+        <div class="card"><span class="ico">🍔</span><b>Food delivery</b><p>Finding a rider near you in seconds</p></div>
+      </div>
+      <p class="lead" style="margin-top:28px">Someone wrote the instructions behind every one of these. <b>Computer science</b> is learning how. It's one of the few skills that works in every industry.</p>
+    </div>
+  </section>
+
+  <!-- 4. Tea challenge -->
+  <section class="slide dark" aria-label="The tea challenge">
+    <div class="inner" style="text-align:center">
+      <p class="eyebrow">2 · Why programming?</p>
+      <div class="cup">☕</div>
+      <p class="big-q">Tell me how to make a cup of tea.</p>
+      <p class="lead" style="margin:22px auto 0">Type each step in the chat. I'll follow your instructions <b>exactly</b>, word for word.</p>
+    </div>
+  </section>
+
+  <!-- 5. Tea lesson -->
+  <section class="slide" aria-label="What the tea challenge teaches">
+    <div class="inner">
+      <p class="eyebrow">2 · Why programming?</p>
+      <h2>A computer is a very fast, very <span class="hl">literal</span> helper.</h2>
+      <div class="grid g3">
+        <div class="card"><span class="ico">🫖</span><b>It does exactly what you say</b><p>"Add sugar" without "a spoon of" means the whole packet.</p></div>
+        <div class="card"><span class="ico">🪜</span><b>Step by step, in order</b><p>Pour the tea before boiling it, and you get cold water.</p></div>
+        <div class="card"><span class="ico">⚡</span><b>But crazy fast</b><p>Billions of steps every second, without getting tired.</p></div>
+      </div>
+      <p class="lead" style="margin-top:28px"><b>Programming</b> = writing clear, step-by-step instructions that a computer can follow.</p>
+    </div>
+  </section>
+
+  <!-- 6. Basics poll -->
+  <section class="slide" aria-label="Computer basics check">
+    <div class="inner">
+      <p class="eyebrow">3 · Computer basics</p>
+      <h2>Quick check. Tick what you can already do.</h2>
+      <div class="poll">
+        <label><input type="checkbox"> Turn on a laptop and open a browser</label>
+        <label><input type="checkbox"> Make a folder and save a file in it</label>
+        <label><input type="checkbox"> Type a sentence without hunting for every key</label>
+        <label><input type="checkbox"> Copy and paste text</label>
+      </div>
+      <p class="lead" style="margin-top:22px">That's all you need to start. Can't do one yet? We'll help you in week 1.</p>
+    </div>
+  </section>
+
+  <!-- 7. How a computer works -->
+  <section class="slide" aria-label="How a computer works">
+    <div class="inner">
+      <p class="eyebrow">3 · Computer basics</p>
+      <h2>Every program does the same four things.</h2>
+      <div class="flow">
+        <div class="card"><span class="ico">⌨️</span><b>Input</b><p>You type "₹120 for lunch"</p></div>
+        <div class="arrow">→</div>
+        <div class="card"><span class="ico">🧠</span><b>Process</b><p>It adds it to today's total</p></div>
+        <div class="arrow">→</div>
+        <div class="card"><span class="ico">💾</span><b>Memory</b><p>It remembers it for later</p></div>
+        <div class="arrow">→</div>
+        <div class="card"><span class="ico">🖥️</span><b>Output</b><p>"Spent today: ₹340"</p></div>
+      </div>
+      <p class="lead" style="margin-top:26px">Your phone's calculator, WhatsApp, and games all follow this pattern. So will the program you build.</p>
+    </div>
+  </section>
+
+  <!-- 8. Why C -->
+  <section class="slide" aria-label="Why C programming">
+    <div class="inner">
+      <p class="eyebrow">4 · Why C programming?</p>
+      <h2>C is where you learn how computers <span class="hl">really</span> work.</h2>
+      <div class="grid g2">
+        <div class="card"><span class="ico">🏛️</span><b>The foundation</b><p>Windows, Linux, Android's core, and even Python itself are built with C.</p></div>
+        <div class="card"><span class="ico">🔍</span><b>Nothing is hidden</b><p>You see memory, steps and data directly, so you truly understand what's happening.</p></div>
+        <div class="card"><span class="ico">🚀</span><b>Every language gets easier</b><p>Learn C first, and the next language feels like learning new words, not a new way of thinking.</p></div>
+        <div class="card"><span class="ico">🎓</span><b>Exams and interviews</b><p>It's in most college syllabuses and placement tests.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9. Roadmap -->
+  <section class="slide" aria-label="Roadmap after C">
+    <div class="inner">
+      <p class="eyebrow">5 · What comes after C?</p>
+      <h2>Your road to building real software.</h2>
+      <div class="road">
+        <div class="card now"><small>Step 1 · Now</small><b>C programming</b><p>Think like a programmer. Logic, memory, problem solving.</p></div>
+        <div class="card"><small>Step 2</small><b>A second language</b><p>Python or JavaScript, much faster because you know C.</p></div>
+        <div class="card"><small>Step 3</small><b>Build real things</b><p>Websites, apps, data and AI tools, with AI as your helper.</p></div>
+        <div class="card"><small>Step 4</small><b>Your career</b><p>Internships, freelancing, a software job, or your own product.</p></div>
+      </div>
+      <p class="lead" style="margin-top:28px">Every step builds on the one before. Today is step 1.</p>
+    </div>
+  </section>
+
+  <!-- 10. Syllabus -->
+  <section class="slide" aria-label="Syllabus">
+    <div class="inner">
+      <p class="eyebrow">6 · What you'll learn</p>
+      <h2>8 weeks. From your first line to your own project.</h2>
+      <div class="grid g4">
+        <div class="card"><span class="ico">🌱</span><b>Weeks 1–2 · The basics</b><ul><li>Setting up your laptop</li><li>Your first program</li><li>Storing numbers and text</li><li>Doing maths in code</li></ul></div>
+        <div class="card"><span class="ico">🔀</span><b>Weeks 3–4 · Decisions</b><ul><li>If this, then that</li><li>Repeating tasks (loops)</li><li>Functions</li><li>Lists of data (arrays)</li></ul></div>
+        <div class="card"><span class="ico">🧩</span><b>Weeks 5–6 · Think like a coder</b><ul><li>Pointers and memory, simply</li><li>Working with text</li><li>Saving data to files</li><li>Finding and fixing mistakes</li></ul></div>
+        <div class="card" style="background:var(--yellow)"><span class="ico">🎉</span><b>Weeks 7–8 · Your project</b><ul><li>Plan a real program</li><li>Build it step by step</li><li>Use AI tools the smart way</li><li>Show it off</li></ul></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 11. Live build intro -->
+  <section class="slide dark" aria-label="Pocket Expense Tracker">
+    <div class="inner">
+      <p class="eyebrow">7 · Let's build</p>
+      <h2>Pocket Expense Tracker 💰</h2>
+      <p class="lead">A real tool you'll use every day: write down what you spend, and see exactly where your money went this month. 100% C.</p>
+      <div class="grid g3" style="margin-top:30px">
+        <div class="card"><span class="ico">📋</span><b>A menu that keeps running</b><p>loops · switch</p></div>
+        <div class="card"><span class="ico">➕</span><b>Add expenses, with checks</b><p>if / else · input</p></div>
+        <div class="card"><span class="ico">🗂️</span><b>Categories and a list</b><p>arrays · structs</p></div>
+        <div class="card"><span class="ico">📊</span><b>Monthly totals and a bar chart</b><p>functions · maths</p></div>
+        <div class="card"><span class="ico">💾</span><b>Saved after you close it</b><p>files · pointers</p></div>
+        <div class="card" style="background:var(--yellow)"><span class="ico">👀</span><b>Watch it come alive</b><p>Let's write it together, live.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 12. Code peek -->
+  <section class="slide" aria-label="A peek at the code">
+    <div class="inner">
+      <p class="eyebrow">7 · Let's build</p>
+      <h2>It starts small. Like this.</h2>
+<pre class="code"><span class="k">#include</span> &lt;stdio.h&gt;
+
+<span class="k">int</span> <span class="f">main</span>() {
+    <span class="k">int</span> amount, total = <span class="s">0</span>;
+
+    <span class="f">printf</span>(<span class="s">"How much did you spend on lunch? "</span>);
+    <span class="f">scanf</span>(<span class="s">"%d"</span>, &amp;amount);
+    total = total + amount;
+
+    <span class="f">printf</span>(<span class="s">"Spent today: Rs %d\n"</span>, total);
+    <span class="k">return</span> <span class="s">0</span>;
+}</pre>
+      <p class="lead" style="margin-top:22px">Looks strange today. In a few weeks, you'll read it like a sentence.</p>
+    </div>
+  </section>
+
+  <!-- 13. Join -->
+  <section class="slide grad" aria-label="Join the batch">
+    <div class="inner">
+      <p class="eyebrow">Join the batch</p>
+      <h2>Your first batch starts <span class="hl">Monday 4 January</span>.</h2>
+      <div class="facts">
+        <span>🎥 Live, never recorded</span><span>🕕 Mon–Sat, 6–8 PM IST</span><span>👥 Only 10 students</span>
+        <span>💬 1-on-1 doubt help, any time</span><span>📅 2 months</span><span>💸 ₹1,000 / month</span>
+      </div>
+      <p class="lead" style="margin-top:22px">Registration closes <b>Sunday 3 January</b>. Pay in parts if that's easier: ₹500 every 2 weeks or ₹250 a week.</p>
+      <div class="row">
+        <a class="btn" id="waJoin" href="https://wa.me/918106489375" target="_blank" rel="noopener">Reserve my seat on WhatsApp</a>
+        <a class="btn alt" href="/codefromzero/?from=demo" target="_blank" rel="noopener">See the full course page</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 14. Q&A -->
+  <section class="slide dark" aria-label="Questions">
+    <div class="inner" style="text-align:center">
+      <div class="cup">🙋</div>
+      <p class="big-q">Questions?</p>
+      <p class="lead" style="margin:22px auto 0">Ask anything: about coding, the course, or whether it's right for you. No question is too basic.</p>
+    </div>
+  </section>
+
+</main>
+
+<div class="bar">
+  <a class="brand" href="/codefromzero/?from=demo" target="_blank" rel="noopener"><img src="/codefromzero/assets/favicon.svg" alt=""><span>Code From Zero</span></a>
+  <div class="nav">
+    <button id="prev" aria-label="Previous slide">←</button>
+    <span class="count" id="count">1 / 1</span>
+    <button id="next" aria-label="Next slide">→</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  // Meeting link: from MEET_LINK above, or ?meet=... (Google Meet, Zoom or Jitsi only).
+  const OK_HOSTS = /(^|\.)(meet\.google\.com|zoom\.us|meet\.jit\.si)$/i;
+  function safeLink(v) {
+    try { const u = new URL(v); return u.protocol === "https:" && OK_HOSTS.test(u.hostname) ? u.href : ""; } catch { return ""; }
+  }
+  const link = safeLink(new URLSearchParams(location.search).get("meet") || "") || safeLink(MEET_LINK);
+  document.querySelectorAll(".meet-link").forEach(a => {
+    if (link) { a.href = link; }
+    else { a.removeAttribute("href"); a.setAttribute("aria-disabled", "true"); a.textContent = "🎥 Meeting link coming soon"; }
+  });
+  document.querySelectorAll(".meet-status").forEach(s => { s.textContent = link ? new URL(link).hostname : "The link will be shared on WhatsApp before class."; });
+  const chip = document.getElementById("meetChip");
+  if (link) { chip.href = link; }
+
+  // WhatsApp message tagged as coming from the demo.
+  document.getElementById("waJoin").href = "https://wa.me/918106489375?text=" +
+    encodeURIComponent("Hi! I attended the free demo class and I'd like to reserve a seat in the Code From Zero batch. [demo]");
+
+  // Slides
+  const slides = [...document.querySelectorAll(".slide")];
+  const prev = document.getElementById("prev"), next = document.getElementById("next");
+  const count = document.getElementById("count"), progress = document.getElementById("progress");
+  let i = Math.min(Math.max(parseInt(location.hash.slice(1), 10) - 1 || 0, 0), slides.length - 1);
+
+  function show(n, dir = 1) {
+    i = Math.min(Math.max(n, 0), slides.length - 1);
+    slides.forEach((s, k) => { s.classList.toggle("on", k === i); s.classList.toggle("back", k < i); s.setAttribute("aria-hidden", k !== i); s.inert = k !== i; });
+    count.textContent = `${i + 1} / ${slides.length}`;
+    progress.style.width = `${((i + 1) / slides.length) * 100}%`;
+    prev.disabled = i === 0; next.disabled = i === slides.length - 1;
+    chip.hidden = !link || i === 0;
+    history.replaceState(null, "", `${location.pathname}${location.search}#${i + 1}`);
+  }
+  prev.onclick = () => show(i - 1);
+  next.onclick = () => show(i + 1);
+  addEventListener("keydown", e => {
+    if (e.target.closest("input, textarea")) return;
+    if (["ArrowRight", "PageDown", " ", "Enter"].includes(e.key)) { e.preventDefault(); show(i + 1); }
+    else if (["ArrowLeft", "PageUp", "Backspace"].includes(e.key)) { e.preventDefault(); show(i - 1); }
+    else if (e.key === "Home") show(0);
+    else if (e.key === "End") show(slides.length - 1);
+    else if (e.key.toLowerCase() === "f") { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.(); }
+  });
+  // Swipe on phones
+  let sx = null, sy = 0;
+  addEventListener("touchstart", e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+  addEventListener("touchend", e => {
+    if (sx === null) return;
+    const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; sx = null;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) show(i + (dx < 0 ? 1 : -1));
+  }, { passive: true });
+  addEventListener("hashchange", () => {
+    const n = parseInt(location.hash.slice(1), 10) - 1;
+    if (!Number.isNaN(n) && n !== i) show(n);
+  });
+  show(i);
+})();
+</script>
+</body>
+</html>
