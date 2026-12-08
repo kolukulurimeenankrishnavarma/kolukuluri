@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Snake: can you beat the bot? · Code From Zero</title>
+<meta name="description" content="Play Snake in your browser and try to beat our bot's score of 135. A fun build by Code From Zero.">
+<meta property="og:title" content="Snake: can you beat the bot's 135?">
+<meta property="og:description" content="A fun build by Code From Zero. Swipe to play on your phone.">
+<meta property="og:image" content="https://kolukuluri.in/codefromzero/assets/og-image.png">
+<meta name="theme-color" content="#1a1033">
+<link rel="icon" href="/codefromzero/assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Inter:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root { --ink: #1a1033; --cream: #fff7ec; --pink: #ff3d8b; --purple: #7b3dff; --orange: #ff6b2c;
+          --yellow: #ffd23f; --teal: #12c2a4; --red: #ff4d4d; --board: #0b0618; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { background: var(--ink); color: var(--cream); font-family: Inter, system-ui, sans-serif;
+         display: flex; flex-direction: column; align-items: center; overscroll-behavior: none;
+         -webkit-tap-highlight-color: transparent; }
+  .wrap { width: min(100%, 520px); padding: 14px 16px calc(16px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 12px; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .brand { display: flex; align-items: center; gap: 8px; color: var(--cream); text-decoration: none; font-family: "Bricolage Grotesque", sans-serif; font-size: 18px; }
+  .brand img { width: 30px; height: 30px; }
+  .tag { font-size: 12px; font-weight: 700; background: var(--yellow); color: var(--ink); border-radius: 99px; padding: 5px 10px; border: 2px solid var(--ink); }
+  h1 { margin: 2px 0 0; font-family: "Bricolage Grotesque", sans-serif; font-size: clamp(26px, 7vw, 36px); line-height: 1.05; }
+  h1 span { color: var(--yellow); }
+  .scores { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .score { background: #241a45; border: 2px solid #3a2e5e; border-radius: 14px; padding: 8px 10px; }
+  .score small { display: block; font-size: 11px; font-weight: 700; letter-spacing: .06em; color: #a89fcc; text-transform: uppercase; }
+  .score b { font-family: "Bricolage Grotesque", sans-serif; font-size: 26px; }
+  .score.bot b { color: var(--pink); }
+  .board { position: relative; width: 100%; aspect-ratio: 1; border-radius: 20px; border: 3px solid #000;
+           box-shadow: 8px 8px 0 var(--teal); background: var(--board); touch-action: none; overflow: hidden; }
+  canvas { width: 100%; height: 100%; display: block; }
+  .overlay { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 20px;
+             background: rgba(26,16,51,.82); }
+  .overlay[hidden] { display: none; }
+  .overlay h2 { margin: 0 0 6px; font-family: "Bricolage Grotesque", sans-serif; font-size: clamp(30px, 9vw, 44px); }
+  .overlay p { margin: 0 0 16px; color: #d9d2f2; }
+  .row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  button { font: 700 16px Inter, sans-serif; min-height: 48px; padding: 0 20px; border-radius: 14px; border: 3px solid #000;
+           cursor: pointer; box-shadow: 4px 4px 0 #000; color: var(--ink); background: var(--yellow); }
+  button.alt { background: var(--cream); }
+  button:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 #000; }
+  .pad { display: grid; grid-template-columns: repeat(3, 64px); grid-template-rows: repeat(2, 56px); gap: 8px; justify-content: center; }
+  .pad button { padding: 0; font-size: 24px; background: #2a1f4a; color: var(--cream); border-color: #000; }
+  .pad .up { grid-column: 2; } .pad .left { grid-column: 1; grid-row: 2; } .pad .down { grid-column: 2; grid-row: 2; } .pad .right { grid-column: 3; grid-row: 2; }
+  .hint { text-align: center; font-size: 13px; color: #a89fcc; margin: 0; }
+  .cta { background: linear-gradient(120deg, var(--orange), var(--pink), var(--purple)); border-radius: 18px; padding: 16px; border: 3px solid #000; }
+  .cta b { font-family: "Bricolage Grotesque", sans-serif; font-size: 20px; display: block; }
+  .cta p { margin: 4px 0 12px; font-size: 14px; }
+  .cta a { display: inline-block; background: var(--cream); color: var(--ink); text-decoration: none; font-weight: 700; padding: 12px 16px; border-radius: 12px; border: 3px solid #000; }
+  .back { color: #a89fcc; text-decoration: none; font-weight: 700; font-size: 14px; display: inline-flex; align-items: center; min-height: 36px; margin: -6px 0 -4px; }
+  @media (hover: hover) and (pointer: fine) { .pad { display: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="brand" href="/codefromzero/?from=snake"><img src="/codefromzero/assets/favicon.svg" alt="">Code From Zero</a>
+    <span class="tag">FUN BUILD #3</span>
+  </header>
+  <a class="back" href="../">← All builds</a>
+  <h1>Snake. Can you beat <span>the bot?</span></h1>
+
+  <div class="scores">
+    <div class="score"><small>Score</small><b id="score">0</b></div>
+    <div class="score"><small>Your best</small><b id="best">0</b></div>
+    <div class="score bot"><small>Bot's record</small><b>135</b></div>
+  </div>
+
+  <div class="board" id="board">
+    <canvas id="c" width="600" height="600" aria-label="Snake game board"></canvas>
+    <div class="overlay" id="overlay">
+      <div>
+        <h2 id="ov-title">Ready?</h2>
+        <p id="ov-text">Swipe on the board or use the buttons. Eat the pink dots, don't hit the walls or yourself.</p>
+        <div class="row">
+          <button id="play">▶ Play</button>
+          <button class="alt" id="watch">🤖 Watch the bot</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="pad" aria-label="Direction buttons">
+    <button class="up" data-dir="up" aria-label="Up">▲</button>
+    <button class="left" data-dir="left" aria-label="Left">◀</button>
+    <button class="down" data-dir="down" aria-label="Down">▼</button>
+    <button class="right" data-dir="right" aria-label="Right">▶</button>
+  </div>
+  <p class="hint" id="hint">On a laptop: arrow keys or WASD · Space to pause</p>
+
+  <div class="cta">
+    <b>Want to build games like this?</b>
+    <p>We teach coding live from absolute zero, in small batches of 10.</p>
+    <a href="/codefromzero/?from=snake">See the classes →</a>
+  </div>
+</div>
+
+<script>
+const W = 20, H = 20, BOT_RECORD = 135;
+const DIRS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+const OPP = { up: "down", down: "up", left: "right", right: "left" };
+const cv = document.getElementById("c"), ctx = cv.getContext("2d");
+const $ = id => document.getElementById(id);
+const key = (x, y) => y * W + x;
+
+let snake, dir, queue, food, score, over, mode, timer, paused;
+let best = +localStorage.getItem("cfz-snake-best") || 0;
+$("best").textContent = best;
+
+function reset() {
+  snake = [[W / 2 - 2, H / 2], [W / 2 - 1, H / 2], [W / 2, H / 2]];   // tail ... head
+  dir = "right"; queue = []; score = 0; over = false; paused = false;
+  food = newFood(); $("score").textContent = 0;
+}
+function newFood() {
+  const taken = new Set(snake.map(([x, y]) => key(x, y)));
+  const free = [];
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (!taken.has(key(x, y))) free.push([x, y]);
+  return free.length ? free[Math.floor(Math.random() * free.length)] : null;
+}
+
+function step() {
+  if (mode === "bot") dir = autopilot();
+  else if (queue.length) { const d = queue.shift(); if (d !== OPP[dir]) dir = d; }
+  const [dx, dy] = DIRS[dir], [hx, hy] = snake[snake.length - 1];
+  const head = [hx + dx, hy + dy];
+  const eating = food && head[0] === food[0] && head[1] === food[1];
+  const body = snake.slice(eating ? 0 : 1);
+  if (head[0] < 0 || head[0] >= W || head[1] < 0 || head[1] >= H || body.some(([x, y]) => x === head[0] && y === head[1])) {
+    return gameOver();
+  }
+  snake.push(head);
+  if (eating) {
+    score++; $("score").textContent = score;
+    food = newFood();
+    if (!food) return gameOver(true);
+  } else snake.shift();
+  draw();
+  schedule();
+}
+function speed() { return mode === "bot" ? 45 : Math.max(70, 140 - score * 1.5); }
+function schedule() { clearTimeout(timer); if (!over && !paused) timer = setTimeout(step, speed()); }
+
+/* --- the same bot as the reel: shortest path to food, unless that path is a trap --- */
+function neighbours([x, y]) {
+  const out = [];
+  for (const [name, [dx, dy]] of Object.entries(DIRS)) {
+    const n = [x + dx, y + dy];
+    if (n[0] >= 0 && n[0] < W && n[1] >= 0 && n[1] < H) out.push([name, n]);
+  }
+  return out;
+}
+function space(start, blocked) {
+  const seen = new Set([key(...start)]), todo = [start];
+  while (todo.length) for (const [, n] of neighbours(todo.pop())) {
+    const k = key(...n);
+    if (!seen.has(k) && !blocked.has(k)) { seen.add(k); todo.push(n); }
+  }
+  return seen.size;
+}
+function autopilot() {
+  const head = snake[snake.length - 1];
+  const blocked = new Set(snake.slice(1).map(([x, y]) => key(x, y)));
+  const prev = new Map([[key(...head), null]]), todo = [head];
+  while (todo.length) {
+    const cur = todo.shift();
+    if (cur[0] === food[0] && cur[1] === food[1]) break;
+    for (const [name, n] of neighbours(cur)) {
+      const k = key(...n);
+      if (!prev.has(k) && !blocked.has(k)) { prev.set(k, [cur, name]); todo.push(n); }
+    }
+  }
+  const withHead = new Set(blocked); withHead.add(key(...head));
+  if (prev.has(key(...food))) {
+    let cell = food, move = null;
+    while (prev.get(key(...cell))) { [cell, move] = prev.get(key(...cell)); }
+    const first = neighbours(head).find(([name]) => name === move)[1];
+    if (space(first, withHead) > snake.length) return move;
+  }
+  let bestMove = dir, bestSpace = -1;
+  for (const [name, n] of neighbours(head)) {
+    if (blocked.has(key(...n))) continue;
+    const s = space(n, withHead);
+    if (s > bestSpace) { bestSpace = s; bestMove = name; }
+  }
+  return bestMove;
+}
+
+/* --- drawing --- */
+function draw(dead = false) {
+  const c = cv.width / W;
+  ctx.fillStyle = "#0b0618"; ctx.fillRect(0, 0, cv.width, cv.height);
+  ctx.fillStyle = "rgba(255,255,255,.035)";
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if ((x + y) % 2 === 0) ctx.fillRect(x * c, y * c, c, c);
+  if (food) { ctx.fillStyle = "#ff3d8b"; ctx.beginPath(); ctx.arc(food[0] * c + c / 2, food[1] * c + c / 2, c * .36, 0, 7); ctx.fill(); }
+  snake.forEach(([x, y], i) => {
+    const head = i === snake.length - 1;
+    ctx.fillStyle = head ? (dead ? "#ff4d4d" : "#ffd23f") : `rgba(18,194,164,${0.55 + 0.45 * i / snake.length})`;
+    ctx.beginPath(); ctx.roundRect(x * c + 2, y * c + 2, c - 4, c - 4, 6); ctx.fill();
+  });
+}
+
+function showOverlay(title, text, playLabel) {
+  $("ov-title").textContent = title; $("ov-text").textContent = text;
+  $("play").textContent = playLabel; $("overlay").hidden = false;
+}
+function gameOver(won = false) {
+  over = true; clearTimeout(timer); draw(!won);
+  if (mode === "bot") {
+    showOverlay("Bot: " + score, "That's how far the bot got this time. Your turn now.", "▶ Play");
+    return;
+  }
+  const newBest = score > best;
+  if (newBest) { best = score; localStorage.setItem("cfz-snake-best", best); $("best").textContent = best; }
+  const text = won ? "You filled the whole board. Legend." :
+               score > BOT_RECORD ? `You beat the bot's ${BOT_RECORD}! Screenshot this and tag us @codefromzero.k 🏆` :
+               `${newBest ? "New personal best! " : ""}The bot's record is ${BOT_RECORD}. ${BOT_RECORD - score} to go.`;
+  showOverlay(won || score > BOT_RECORD ? "You win! 🏆" : "Game over · " + score, text, "▶ Play again");
+}
+function start(m) {
+  mode = m; reset(); $("overlay").hidden = true; draw(); schedule();
+  $("hint").textContent = m === "bot" ? "The bot is playing. Tap the board to stop it." : "On a laptop: arrow keys or WASD · Space to pause";
+}
+
+/* --- controls --- */
+function turn(d) { if (mode !== "you" || over) return; if (queue.length < 3) queue.push(d); }
+$("play").onclick = () => start("you");
+$("watch").onclick = () => start("bot");
+document.querySelectorAll(".pad button").forEach(b => b.addEventListener("pointerdown", e => { e.preventDefault(); turn(b.dataset.dir); }));
+const KEYS = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right", w: "up", s: "down", a: "left", d: "right" };
+addEventListener("keydown", e => {
+  const d = KEYS[e.key] || KEYS[e.key.toLowerCase()];
+  if (d) { e.preventDefault(); turn(d); }
+  if (e.key === " " && mode === "you" && !over) { e.preventDefault(); paused = !paused; schedule(); }
+  if (e.key === "Enter" && !$("overlay").hidden) start("you");
+});
+let sx = null, sy = null;
+const board = $("board");
+board.addEventListener("pointerdown", e => {
+  if (e.target.closest("button")) return;
+  if (mode === "bot" && !over) { gameOver(); return; }
+  sx = e.clientX; sy = e.clientY;
+});
+board.addEventListener("pointermove", e => {
+  if (sx === null) return;
+  const dx = e.clientX - sx, dy = e.clientY - sy;
+  if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return;
+  turn(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "right" : "left") : (dy > 0 ? "down" : "up"));
+  sx = e.clientX; sy = e.clientY;      // allow a second turn in the same swipe
+});
+addEventListener("pointerup", () => { sx = sy = null; });
+document.addEventListener("visibilitychange", () => { if (document.hidden && mode === "you" && !over) { paused = true; clearTimeout(timer); showOverlay("Paused", "Come back and keep going.", "▶ New game"); } });
+
+reset(); draw();
+</script>
+</body>
+</html>
