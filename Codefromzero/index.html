@@ -149,6 +149,16 @@
     transform: rotate(-2deg); max-width: 330px;
   }
 
+  /* ---------- Registration countdown ---------- */
+  .countdown { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin: 4px 0 22px; }
+  .countdown[hidden] { display: none; }
+  .cd-label { font-weight: 700; font-size: 14px; color: var(--ink-soft); }
+  .cd-units { display: flex; gap: 8px; }
+  .cd-box { min-width: 58px; padding: 8px 6px 6px; border-radius: 12px; text-align: center;
+            background: #fff; border: 2px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); }
+  .cd-box b { display: block; font: 800 22px/1 "JetBrains Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+  .cd-box small { display: block; margin-top: 4px; font-size: 11px; letter-spacing: .5px; text-transform: uppercase; color: var(--ink-soft); }
+
   /* ---------- Free demo ---------- */
   .demo { padding: 72px 0 0; }
   .demo-card {
@@ -489,6 +499,15 @@
   <div class="wrap">
     <div>
       <div class="tag"><span class="dot"></span> <span data-open>Batch starts 4 Jan · Registration closes 3 Jan</span><span data-closed hidden>Next batch opening soon · Only 10 seats</span></div>
+      <div class="countdown" data-open aria-live="off">
+        <span class="cd-label">Registration closes in</span>
+        <span class="cd-units">
+          <span class="cd-box"><b id="cd-d">--</b><small>days</small></span>
+          <span class="cd-box"><b id="cd-h">--</b><small>hrs</small></span>
+          <span class="cd-box"><b id="cd-m">--</b><small>min</small></span>
+          <span class="cd-box"><b id="cd-s">--</b><small>sec</small></span>
+        </span>
+      </div>
       <h1>Never coded before? <span class="grad">Perfect.</span></h1>
       <p class="lead">Learn programming from absolute zero in live classes with a small group. In 2 months, you'll go from your very first line of code to your own working project.</p>
       <div class="hero-ctas">
@@ -854,6 +873,22 @@
   document.querySelectorAll("[data-open]").forEach(el => { el.hidden = !open; });
   document.querySelectorAll("[data-closed]").forEach(el => { el.hidden = open; });
   document.querySelectorAll("[data-until]").forEach(el => { if (now > new Date(el.dataset.until)) el.hidden = true; });
+
+  // Live countdown to registration closing; reloads the page's wording when it hits zero.
+  (() => {
+    const box = document.querySelector(".countdown");
+    if (!box || !open) return;
+    const out = ["d", "h", "m", "s"].map(k => document.getElementById("cd-" + k));
+    const pad = n => String(n).padStart(2, "0");
+    function tick() {
+      const left = Math.max(0, Math.floor((REGISTRATION_CLOSES - Date.now()) / 1000));
+      if (left === 0) { box.hidden = true; location.reload(); return; }
+      [Math.floor(left / 86400), Math.floor(left / 3600) % 24, Math.floor(left / 60) % 60, left % 60]
+        .forEach((v, i) => { out[i].textContent = pad(v); });
+      setTimeout(tick, 1000 - (Date.now() % 1000));
+    }
+    tick();
+  })();
 
   // Pre-filled WhatsApp messages. A link like ?from=insta adds [insta] so you can see where people came from.
   const WA_NUMBER = "918106489375";
