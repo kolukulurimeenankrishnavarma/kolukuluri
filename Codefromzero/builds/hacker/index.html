@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hacker Screen: look like you're hacking NASA · Code From Zero</title>
+<meta name="description" content="A totally fake hacker screen: green code rain and a dramatic hacking sequence. Harmless. A fun build by Code From Zero.">
+<meta property="og:title" content="Hacker Screen: look like you're hacking NASA">
+<meta property="og:description" content="Open it in the college lab. Watch everyone panic. It's 70 lines of Python.">
+<meta property="og:image" content="https://kolukuluri.in/Codefromzero/assets/og-image.png">
+<meta name="theme-color" content="#1a1033">
+<link rel="icon" href="/Codefromzero/assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Inter:wght@500;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../build.css">
+<style>
+  .screen { position: relative; aspect-ratio: 4 / 3; background: #000; }
+  .screen canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .seq { position: absolute; inset: 0; padding: 16px; font: 14px/1.7 "JetBrains Mono", ui-monospace, monospace; color: #22e36b; white-space: pre-wrap; overflow: hidden; }
+  .seq .r { color: #ff4d4d; font-weight: 700; } .seq .b { color: #7dffad; font-weight: 700; }
+  .start { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(0,0,0,.7); text-align: center; padding: 20px; }
+  .start[hidden] { display: none; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .note { font-size: 13px; color: var(--soft); margin: 0; }
+  .screen:fullscreen { aspect-ratio: auto; width: 100vw; height: 100vh; }
+  .screen:fullscreen .seq { font-size: clamp(16px, 2.2vw, 26px); padding: 4vw; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="brand" href="/Codefromzero/?from=hacker"><img src="/Codefromzero/assets/favicon.svg" alt="">Code From Zero</a>
+    <span class="tag">FUN BUILD #2</span>
+  </header>
+  <a class="back" href="../">← All builds</a>
+  <h1>Hacker <span>Screen</span></h1>
+  <p class="lead">Open this in the college lab. Go fullscreen. Watch everyone think you're hacking NASA.</p>
+
+  <div class="term">
+    <div class="term-top"><i></i><i></i><i></i><span>hacker.py</span></div>
+    <div class="screen" id="screen">
+      <canvas id="c"></canvas>
+      <div class="seq" id="seq"></div>
+      <div class="start" id="start"><button id="go">▶ Start hacking</button></div>
+    </div>
+  </div>
+  <div class="row">
+    <button id="again" class="alt">↻ Run again</button>
+    <button id="full">⛶ Fullscreen</button>
+  </div>
+  <p class="note">Harmless: it only draws on your own screen. Tap the screen to exit fullscreen.</p>
+
+  <details class="code">
+    <summary>See the Python code (70 lines)</summary>
+<pre>"""Hacker screen: green code rain, then a (totally fake) hacking sequence.
+Harmless: it only prints to your own terminal. Press Ctrl+C to quit."""
+import random, shutil, sys, time
+
+GREEN, BRIGHT, RED, RESET = "\033[32m", "\033[1;92m", "\033[1;91m", "\033[0m"
+CHARS = "01アイウエオカキクケコサシスセソ&lt;&gt;/{}[]#$%&amp;*+=ABCDEFXYZ"
+
+def rain(seconds):
+    cols, rows = shutil.get_terminal_size((80, 24))
+    drops = [random.randint(-rows, 0) for _ in range(cols // 2)]
+    end = time.time() + seconds
+    sys.stdout.write("\033[2J\033[?25l")          # clear screen, hide cursor
+    while time.time() &lt; end:
+        for i, y in enumerate(drops):
+            x = i * 2 + 1
+            if 0 &lt; y &lt;= rows:                       # bright head of the drop
+                sys.stdout.write(f"\033[{y};{x}H{BRIGHT}{random.choice(CHARS)}")
+            if 1 &lt; y &lt;= rows + 1:                   # dim trail behind it
+                sys.stdout.write(f"\033[{y - 1};{x}H{GREEN}{random.choice(CHARS)}")
+            if 0 &lt; y - 12 &lt;= rows:                  # erase the tail
+                sys.stdout.write(f"\033[{y - 12};{x}H ")
+            drops[i] = y + 1 if y &lt; rows + 12 else random.randint(-rows // 2, 0)
+        sys.stdout.flush()
+        time.sleep(0.05)
+
+def type_line(text, color=GREEN, delay=0.03):
+    for ch in text:
+        sys.stdout.write(color + ch); sys.stdout.flush(); time.sleep(delay)
+    print(RESET)
+
+def progress(label, seconds=1.5):
+    for p in range(0, 101, 4):
+        bar = "#" * (p // 10) + "." * (10 - p // 10)
+        sys.stdout.write(f"\r{GREEN}{label} [{bar}] {p}%{RESET}")
+        sys.stdout.flush(); time.sleep(seconds / 25)
+    print()
+
+def main():
+    try:
+        rain(6)
+        sys.stdout.write("\033[2J\033[H")
+        type_line("&gt; Connecting to mainframe...")
+        progress("&gt; Bypassing firewall")
+        progress("&gt; Downloading the internet")
+        type_line("&gt; Decrypting your crush's Insta password...")
+        time.sleep(0.6)
+        type_line("&gt; ACCESS DENIED. Respect privacy. 🙅", RED)
+        time.sleep(0.4)
+        type_line("&gt; Just kidding. This was 70 lines of Python. 😎", BRIGHT)
+    except KeyboardInterrupt:
+        pass
+    finally:
+        sys.stdout.write(RESET + "\033[?25h\n")      # show the cursor again
+
+if __name__ == "__main__":
+    main()</pre>
+  </details>
+
+  <div class="cta">
+    <b>Want to build things like this?</b>
+    <p>We teach coding live from absolute zero, in small batches of 10.</p>
+    <a href="/Codefromzero/?from=hacker">See the classes →</a>
+  </div>
+</div>
+
+<script>
+// Same sequence as hacker.py: 6 s of code rain, then the fake hack.
+const CHARS = "01アイウエオカキクケコサシスセソ<>/{}[]#$%&*+=ABCDEFXYZ";
+const screen = document.getElementById("screen"), cv = document.getElementById("c"), ctx = cv.getContext("2d");
+const seq = document.getElementById("seq"), start = document.getElementById("start");
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const pick = () => CHARS[Math.floor(Math.random() * CHARS.length)];
+let run = 0;
+
+function fit() {
+  const r = screen.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2);
+  cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return r;
+}
+
+async function rain(me, seconds) {
+  const r = fit(), size = Math.max(14, Math.round(r.width / 34));
+  const cols = Math.ceil(r.width / size), rows = Math.ceil(r.height / size);
+  let drops = Array.from({ length: cols }, () => -Math.floor(Math.random() * rows));
+  ctx.fillStyle = "#000"; ctx.fillRect(0, 0, r.width, r.height);
+  ctx.font = `${size}px "JetBrains Mono", monospace`;
+  const end = performance.now() + seconds * 1000;
+  while (performance.now() < end) {
+    if (me !== run) return;
+    ctx.fillStyle = "rgba(0,0,0,0.12)"; ctx.fillRect(0, 0, r.width, r.height);
+    drops = drops.map((y, i) => {
+      if (y > 0) {
+        ctx.fillStyle = "#22a352"; ctx.fillText(pick(), i * size, (y - 1) * size);
+        ctx.fillStyle = "#b9ffd0"; ctx.fillText(pick(), i * size, y * size);
+      }
+      return y > rows + 8 ? -Math.floor(Math.random() * rows / 2) : y + 1;
+    });
+    await sleep(50);
+  }
+  ctx.clearRect(0, 0, r.width, r.height);
+}
+
+async function typeLine(me, text, cls = "", delay = 30) {
+  const span = document.createElement("span"); if (cls) span.className = cls;
+  seq.appendChild(span);
+  for (const ch of text) { if (me !== run) return; span.textContent += ch; await sleep(delay); }
+  seq.appendChild(document.createTextNode("\n"));
+}
+
+async function progress(me, label, seconds = 1.5) {
+  const line = document.createTextNode(""); seq.appendChild(line);
+  for (let p = 0; p <= 100; p += 4) {
+    if (me !== run) return;
+    const n = Math.floor(p / 10);
+    line.textContent = `${label} [${"#".repeat(n)}${".".repeat(10 - n)}] ${p}%`;
+    await sleep(seconds * 1000 / 25);
+  }
+  seq.appendChild(document.createTextNode("\n"));
+}
+
+async function play() {
+  const me = ++run;
+  start.hidden = true; seq.textContent = "";
+  await rain(me, 6);
+  if (me !== run) return;
+  await typeLine(me, "> Connecting to mainframe...");
+  await progress(me, "> Bypassing firewall");
+  await progress(me, "> Downloading the internet");
+  await typeLine(me, "> Decrypting your crush's Insta password...");
+  await sleep(600);
+  await typeLine(me, "> ACCESS DENIED. Respect privacy. 🙅", "r");
+  await sleep(400);
+  await typeLine(me, "> Just kidding. This was 70 lines of Python. 😎", "b");
+}
+
+document.getElementById("go").addEventListener("click", play);
+document.getElementById("again").addEventListener("click", play);
+document.getElementById("full").addEventListener("click", async () => {
+  try { await (screen.requestFullscreen || screen.webkitRequestFullscreen).call(screen); } catch { /* not supported */ }
+  play();
+});
+screen.addEventListener("click", e => {
+  if (document.fullscreenElement && e.target !== document.getElementById("go")) document.exitFullscreen();
+});
+addEventListener("resize", () => { if (start.hidden) fit(); });
+fit();
+</script>
+</body>
+</html>

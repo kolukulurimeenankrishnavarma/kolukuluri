@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bunk-o-meter 3000: how many classes can you bunk? · Code From Zero</title>
+<meta name="description" content="Type your attendance and find out how many classes you can skip and still keep 75%. Then get roasted. A fun build by Code From Zero.">
+<meta property="og:title" content="Bunk-o-meter 3000: how many classes can you bunk?">
+<meta property="og:description" content="Type your attendance. Get your bunk count. Get roasted.">
+<meta property="og:image" content="https://kolukuluri.in/Codefromzero/assets/og-image.png">
+<meta name="theme-color" content="#1a1033">
+<link rel="icon" href="/Codefromzero/assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Inter:wght@500;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../build.css">
+<style>
+  .out { min-height: 210px; padding: 14px; font: 14px/1.6 "JetBrains Mono", ui-monospace, monospace; white-space: pre-wrap; letter-spacing: .5px; }
+  .out .t { color: var(--teal); } .out .y { color: var(--yellow); } .out .p { color: var(--pink); } .out .d { color: var(--soft); }
+  .cursor { display: inline-block; width: 8px; height: 1.1em; background: var(--cream); vertical-align: -2px; animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  form { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  label { display: grid; gap: 6px; font-weight: 700; font-size: 14px; }
+  input { font: 700 22px "JetBrains Mono", ui-monospace, monospace; min-height: 52px; padding: 0 14px; border-radius: 14px;
+          border: 3px solid #000; background: var(--cream); color: var(--ink); width: 100%; }
+  input:focus { outline: 3px solid var(--yellow); outline-offset: 2px; }
+  form button { grid-column: 1 / -1; }
+  .quick { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 13px; color: var(--soft); }
+  .quick button { min-height: 40px; padding: 0 12px; font-size: 14px; box-shadow: 3px 3px 0 #000; background: #2a1f4a; color: var(--cream); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="brand" href="/Codefromzero/?from=bunk"><img src="/Codefromzero/assets/favicon.svg" alt="">Code From Zero</a>
+    <span class="tag">FUN BUILD #1</span>
+  </header>
+  <a class="back" href="../">← All builds</a>
+  <h1>Bunk-o-meter <span>3000</span></h1>
+  <p class="lead">How many classes can you skip and still stay above 75%? Type your numbers. Brace yourself.</p>
+
+  <form id="f" autocomplete="off">
+    <label>Classes attended<input id="att" type="number" inputmode="numeric" min="0" max="9999" required placeholder="42"></label>
+    <label>Total classes<input id="tot" type="number" inputmode="numeric" min="1" max="9999" required placeholder="50"></label>
+    <button type="submit">▶ Run it</button>
+  </form>
+  <div class="quick">Try:
+    <button type="button" data-a="42" data-t="50">42 / 50</button>
+    <button type="button" data-a="30" data-t="45">30 / 45</button>
+    <button type="button" data-a="12" data-t="40">12 / 40</button>
+  </div>
+
+  <div class="term" aria-live="polite">
+    <div class="term-top"><i></i><i></i><i></i><span>bunk-o-meter</span></div>
+    <div class="out" id="out"><span class="t">=== BUNK-O-METER 3000 ===</span>
+<span class="d">Enter your attendance above and press Run.</span> <span class="cursor"></span></div>
+  </div>
+
+  <details class="code">
+    <summary>See the C code (40 lines)</summary>
+<pre>/* Bunk-o-meter 3000: how many classes can you skip and still keep 75%? */
+#include &lt;stdio.h&gt;
+
+int main(void) {
+    int attended, total;
+
+    printf("=== BUNK-O-METER 3000 ===\n");
+    printf("Classes attended: ");
+    if (scanf("%d", &amp;attended) != 1) return 1;
+    printf("Total classes:    ");
+    if (scanf("%d", &amp;total) != 1) return 1;
+
+    if (total &lt;= 0 || attended &lt; 0 || attended &gt; total) {
+        printf("Nice try. 🤨\n");
+        return 0;
+    }
+
+    double percent = 100.0 * attended / total;
+    printf("Calculating your future...\n");
+    printf("Attendance: %.1f%%\n", percent);
+
+    if (4 * attended &gt;= 3 * total) {
+        /* largest k with attended / (total + k) &gt;= 75% */
+        int k = (4 * attended - 3 * total) / 3;
+        if (k == 0)
+            printf("Bunk 0 classes. You're on the edge. 😬\n");
+        else
+            printf("You can bunk %d more classes 😎\n", k);
+        if (percent &gt;= 90)
+            printf("Topper alert. Go outside sometimes.\n");
+        else
+            printf("Use them wisely. (You won't.)\n");
+    } else {
+        /* smallest n with (attended + n) / (total + n) &gt;= 75% */
+        int n = 3 * total - 4 * attended;
+        printf("Attend the next %d classes. ALL of them.\n", n);
+        if (percent &gt;= 60)
+            printf("Your bed is going to miss you. 🛏\n");
+        else
+            printf("Start being nice to your HOD. 💀\n");
+    }
+    return 0;
+}</pre>
+  </details>
+
+  <div class="cta">
+    <b>Want to write programs like this?</b>
+    <p>This is real C. We teach it live from absolute zero, in small batches of 10.</p>
+    <a href="/Codefromzero/?from=bunk">See the classes →</a>
+  </div>
+</div>
+
+<script>
+// Same logic as bunk.c, line for line.
+const out = document.getElementById("out");
+const f = document.getElementById("f"), att = document.getElementById("att"), tot = document.getElementById("tot");
+let run = 0;
+
+function lines(a, t) {
+  const L = [["t", "=== BUNK-O-METER 3000 ==="], ["", "Classes attended: " + a], ["", "Total classes:    " + t]];
+  if (t <= 0 || a < 0 || a > t) { L.push(["p", "Nice try. 🤨"]); return L; }
+  const pct = 100 * a / t;
+  L.push(["", "Calculating your future..."], ["", "Attendance: " + pct.toFixed(1) + "%"]);
+  if (4 * a >= 3 * t) {
+    const k = Math.floor((4 * a - 3 * t) / 3);
+    L.push(["y", k === 0 ? "Bunk 0 classes. You're on the edge. 😬" : `You can bunk ${k} more classes 😎`]);
+    L.push(["p", pct >= 90 ? "Topper alert. Go outside sometimes." : "Use them wisely. (You won't.)"]);
+  } else {
+    L.push(["y", `Attend the next ${3 * t - 4 * a} classes. ALL of them.`]);
+    L.push(["p", pct >= 60 ? "Your bed is going to miss you. 🛏" : "Start being nice to your HOD. 💀"]);
+  }
+  return L;
+}
+
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const esc = s => s.replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
+
+async function show(a, t) {
+  const me = ++run;
+  const L = lines(a, t);
+  let html = "";
+  for (const [cls, text] of L) {
+    const pause = text.startsWith("Calculating") ? 700 : 260;
+    html += (cls ? `<span class="${cls}">${esc(text)}</span>` : esc(text)) + "\n";
+    out.innerHTML = html + '<span class="cursor"></span>';
+    await sleep(pause);
+    if (me !== run) return;
+  }
+}
+
+f.addEventListener("submit", e => {
+  e.preventDefault();
+  const a = parseInt(att.value, 10), t = parseInt(tot.value, 10);
+  if (Number.isNaN(a) || Number.isNaN(t)) return;
+  show(a, t);
+});
+document.querySelectorAll(".quick button").forEach(b => b.addEventListener("click", () => {
+  att.value = b.dataset.a; tot.value = b.dataset.t; show(+b.dataset.a, +b.dataset.t);
+}));
+</script>
+</body>
+</html>

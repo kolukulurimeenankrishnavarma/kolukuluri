@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fun builds you can play · Code From Zero</title>
+<meta name="description" content="Small, fun things we built with code. Open one and try it in your browser: Bunk-o-meter, Hacker Screen and a Snake game that plays itself.">
+<meta property="og:title" content="Fun builds you can play · Code From Zero">
+<meta property="og:description" content="Pick a build and try it right in your browser.">
+<meta property="og:image" content="https://kolukuluri.in/Codefromzero/assets/og-image.png">
+<meta name="theme-color" content="#1a1033">
+<link rel="icon" href="/Codefromzero/assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Inter:wght@500;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="build.css">
+<style>
+  .list { display: grid; gap: 14px; }
+  .b { display: grid; grid-template-columns: 64px 1fr auto; gap: 14px; align-items: center; padding: 16px; border-radius: 18px;
+       background: #241a45; border: 3px solid #000; box-shadow: 5px 5px 0 var(--c); color: var(--cream); text-decoration: none;
+       transition: transform .15s, box-shadow .15s; }
+  .b:hover { transform: translate(-2px, -2px); box-shadow: 7px 7px 0 var(--c); }
+  .b:active { transform: translate(2px, 2px); box-shadow: 3px 3px 0 var(--c); }
+  .b:focus-visible { outline: 3px solid var(--yellow); outline-offset: 3px; }
+  .ico { width: 64px; height: 64px; border-radius: 16px; display: grid; place-items: center; font-size: 32px; background: var(--c); border: 3px solid #000; }
+  .b small { display: block; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--soft); }
+  .b strong { display: block; font-family: "Bricolage Grotesque", sans-serif; font-size: 22px; line-height: 1.1; margin: 2px 0 4px; }
+  .b span.d { font-size: 14px; color: #d9d2f2; }
+  .b .go { font-size: 22px; font-weight: 700; }
+  .soon { text-align: center; color: var(--soft); font-size: 14px; margin: 0; }
+  @media (prefers-reduced-motion: reduce) { .b { transition: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="brand" href="/Codefromzero/?from=builds"><img src="/Codefromzero/assets/favicon.svg" alt="">Code From Zero</a>
+    <span class="tag">FUN BUILDS</span>
+  </header>
+  <h1>Things we built. <span>Try them.</span></h1>
+  <p class="lead">Small, silly, real programs. Pick one and play it right here in your browser. Each one shows its code too.</p>
+
+  <div class="list">
+    <a class="b" href="bunk/" style="--c: var(--teal)">
+      <span class="ico" aria-hidden="true">😴</span>
+      <span><small>Build #1 · C</small><strong>Bunk-o-meter 3000</strong><span class="d">How many classes can you bunk? It tells you, then roasts you.</span></span>
+      <span class="go" aria-hidden="true">→</span>
+    </a>
+    <a class="b" href="hacker/" style="--c: #22e36b">
+      <span class="ico" aria-hidden="true">💻</span>
+      <span><small>Build #2 · Python</small><strong>Hacker Screen</strong><span class="d">Look like you're hacking NASA. Totally fake, totally harmless.</span></span>
+      <span class="go" aria-hidden="true">→</span>
+    </a>
+    <a class="b" href="snake/" style="--c: var(--pink)">
+      <span class="ico" aria-hidden="true">🐍</span>
+      <span><small>Build #3 · Python</small><strong>Snake vs the bot</strong><span class="d">Play Snake, or watch it play itself. Can you beat 135?</span></span>
+      <span class="go" aria-hidden="true">→</span>
+    </a>
+  </div>
+  <p class="soon">New builds every Monday, Wednesday and Friday on Instagram.</p>
+
+  <div class="cta">
+    <b>Want to build things like this?</b>
+    <p>We teach coding live from absolute zero, in small batches of 10.</p>
+    <a href="/Codefromzero/?from=builds">See the classes →</a>
+  </div>
+</div>
+</body>
+</html>
