@@ -959,25 +959,47 @@
 <script>
   // Batch dates (IST). After these moments the page switches its wording on its own.
   const REGISTRATION_CLOSES = new Date("2027-01-03T23:59:59+05:30");
-  const now = new Date();
-  const open = now <= REGISTRATION_CLOSES;
-  document.querySelectorAll("[data-open]").forEach(el => { el.hidden = !open; });
-  document.querySelectorAll("[data-closed]").forEach(el => { el.hidden = open; });
-  document.querySelectorAll("[data-until]").forEach(el => { if (now > new Date(el.dataset.until)) el.hidden = true; });
-  document.querySelectorAll("[data-from]").forEach(el => { el.hidden = now < new Date(el.dataset.from); });
 
-  // Live countdown to registration closing; reloads the page's wording when it hits zero.
+  // The visitor's device clock can be wrong, so we ask our own server for the time once
+  // (every response carries a Date header) and correct for the difference.
+  let clockOffset = 0;
+  const nowMs = () => Date.now() + clockOffset;
+
+  function applyDates() {
+    const now = new Date(nowMs());
+    const open = now <= REGISTRATION_CLOSES;
+    document.querySelectorAll("[data-open]").forEach(el => { el.hidden = !open; });
+    document.querySelectorAll("[data-closed]").forEach(el => { el.hidden = open; });
+    document.querySelectorAll("[data-until]").forEach(el => { el.hidden = now > new Date(el.dataset.until); });
+    document.querySelectorAll("[data-from]").forEach(el => { el.hidden = now < new Date(el.dataset.from); });
+    return open;
+  }
+  applyDates();
+
+  (async () => {
+    try {
+      const t0 = Date.now();
+      const res = await fetch(location.pathname + "?t=" + t0, { method: "HEAD", cache: "no-store" });
+      const t1 = Date.now(), date = res.headers.get("Date");
+      if (!date || t1 - t0 > 3000) return;                   // too slow to trust: keep the device clock
+      const server = Date.parse(date) + 500;                  // the header is in whole seconds
+      const offset = server - (t0 + t1) / 2;
+      if (Math.abs(offset) > 1500) { clockOffset = offset; applyDates(); window.dispatchEvent(new Event("clock-synced")); }
+    } catch { /* offline or blocked: keep the device clock */ }
+  })();
+
+  // Live countdown to registration closing; switches the page's wording when it hits zero.
   (() => {
     const box = document.querySelector(".countdown");
-    if (!box || !open) return;
+    if (!box) return;
     const out = ["d", "h", "m", "s"].map(k => document.getElementById("cd-" + k));
     const pad = n => String(n).padStart(2, "0");
     let shown = -1, timer;
     function tick() {
-      const left = Math.max(0, Math.floor((REGISTRATION_CLOSES - Date.now()) / 1000));
+      const left = Math.max(0, Math.floor((REGISTRATION_CLOSES - nowMs()) / 1000));
       if (left === shown) return;
       shown = left;
-      if (left === 0) { clearInterval(timer); box.hidden = true; location.reload(); return; }
+      if (left === 0) { clearInterval(timer); applyDates(); return; }
       [Math.floor(left / 86400), Math.floor(left / 3600) % 24, Math.floor(left / 60) % 60, left % 60]
         .forEach((v, i) => { out[i].textContent = pad(v); });
     }
@@ -985,6 +1007,7 @@
     tick();
     timer = setInterval(tick, 200);
     document.addEventListener("visibilitychange", () => { if (!document.hidden) tick(); });
+    window.addEventListener("clock-synced", tick);
   })();
 
   // Pre-filled WhatsApp messages. A link like ?from=insta adds [insta] so you can see where people came from.
